@@ -34,13 +34,12 @@ dialog{background:linear-gradient(135deg,#1d2823,#0b1413);border:1px solid #a38b
 @media(max-width:760px){body{height:auto;overflow:auto}main{display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:330px auto}#desk{grid-column:1/-1}.deskbody{overflow:visible}.buttons,header,.tabbar{flex-wrap:wrap}header .buttons{margin:0}.rail .row{margin-left:0}footer{flex-wrap:wrap}.panelhead{flex-wrap:wrap}.tabbar button{font-size:10px}.rail select{font-size:12px}}
 /* Brass rails and a low-contrast phosphor texture */
 #app{height:100dvh;display:flex;flex-direction:column;min-height:0}
-body{background:radial-gradient(ellipse at 63% 10%,#223b3b,#0d181b 60%,#040808)}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,#020a0730 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#c8ffb008 0 1px,#7ae4ff09 1px 2px,#d39e7509 2px 3px),radial-gradient(ellipse at center,transparent 60%,#01090644);opacity:.38}
-.frame,#desk{background:repeating-linear-gradient(0deg,#a8ffae04 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 0%,#192e26,#0a1512 80%);box-shadow:0 3px 8px #0009,inset 0 0 0 3px #0f1411,inset 0 0 0 4px #343a30,inset 0 0 30px #0008}
-#desk{background:repeating-linear-gradient(0deg,#afffb003 0 1px,transparent 1px 4px),linear-gradient(145deg,#192722,#0e1816)}
+body{background:repeating-linear-gradient(0deg,#020a0712 0 1px,transparent 1px 3px),radial-gradient(ellipse at 63% 10%,#223b3b,#0d181b 60%,#040808)}
+.frame,#desk{background:repeating-linear-gradient(0deg,#a8ffae08 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 0%,#192e26,#0a1512 80%);box-shadow:0 3px 8px #0009,inset 0 0 0 3px #0f1411,inset 0 0 0 4px #343a30,inset 0 0 30px #0008}
+#desk{background:repeating-linear-gradient(0deg,#afffb007 0 1px,transparent 1px 4px),linear-gradient(145deg,#192722,#0e1816)}
 .brand svg{height:54px;width:54px}h1{font-size:clamp(18px,1.65vw,27px);letter-spacing:3.5px}
 header{gap:12px;padding:8px 14px;flex-shrink:0}.buttons{gap:6px;flex-wrap:wrap}header button{padding:8px 10px}
-#loading{background:repeating-linear-gradient(0deg,#a2f5ba04 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 36%,#214032,#0a1716 55%,#050909);font:15px/1.55 "Segoe UI",sans-serif;overflow:auto;place-items:safe center;padding:22px}
+#loading{background:repeating-linear-gradient(0deg,#a2f5ba08 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 36%,#214032,#0a1716 55%,#050909);font:15px/1.55 "Segoe UI",sans-serif;overflow:auto;place-items:safe center;padding:22px}
 .gateway{width:min(580px,100%);background:linear-gradient(135deg,#182a22,#0c1513);padding:30px clamp(15px,4vw,47px);border:1px solid #a68e60;outline:1px solid #62573d;outline-offset:5px;box-shadow:0 20px 85px #000a,inset 0 0 39px #04090499}
 .gateway svg{width:85px;height:85px;filter:drop-shadow(0 0 12px #ccb57635)}
 .gateway h1{font-size:clamp(22px,6vw,36px);letter-spacing:5px}.gateway p{margin:14px 0;color:#d6dfd1}
@@ -50,7 +49,17 @@ header{gap:12px;padding:8px 14px;flex-shrink:0}.buttons{gap:6px;flex-wrap:wrap}h
 #meter{width:100%;height:8px;accent-color:#89d4a0}
 .hints{color:#dfc293;background:#251f13;border-left:2px solid #a99150;padding:7px 10px;margin:10px 0;font-size:13px;white-space:pre-line}
 label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-items:center;color:#d0d9ca;cursor:pointer;white-space:nowrap}input[type=checkbox]{width:15px;height:15px;accent-color:#90c79b;cursor:pointer;margin:0}
-.styles{gap:12px;flex-wrap:wrap;margin:11px 0 5px;padding:8px 0;border-top:1px solid #53583e}
+.styles .switch{display:inline-flex;align-items:center;gap:8px;font:500 13px/1.35 "Segoe UI",sans-serif;min-height:33px;padding:5px 9px;border-color:#645d48;color:#c5c6b7}
+.switch span{display:inline-flex;align-items:center;width:34px;height:18px;border:1px solid #82755a;border-radius:10px;background:#0b100f;box-shadow:inset 0 2px 4px #000b;padding:2px}
+.switch span::before{content:"";width:12px;height:12px;border-radius:50%;background:linear-gradient(#e1cea3,#8c7046);box-shadow:0 1px 3px #000}
+.styles .switch[aria-checked=true]{border-color:#819761;color:#d4f5d6;background:linear-gradient(#254232,#11251b)}
+.switch[aria-checked=true] span{background:#286541;border-color:#87b285;justify-content:flex-end}
+.switch[aria-checked=true] span::before{background:#bff7bc;box-shadow:0 0 6px #9dfda2}
+.styles .switch:hover{border-color:var(--gold);color:#fff3cb}
+.styles label,.styles select{max-width:100%;min-width:0}
+.styles{container-type:inline-size}
+@container (max-width:775px){.styles>label{flex-basis:100%}}
+.styles{gap:8px;flex-wrap:wrap;margin:11px 0 5px;padding:8px 0;border-top:1px solid #53583e}
 .styles label{color:#c6cab8;font-size:13px;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.styles select{font-size:13px;padding:6px}
 #main.split,.compare{gap:0}
 .grip{cursor:col-resize;display:none;align-items:center;justify-content:center;touch-action:none;user-select:none;position:relative;min-width:0}
@@ -71,9 +80,25 @@ label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-it
 @media(max-width:760px){#app{height:auto}.brand svg{display:block}.rail .row{margin:0}.titlebar{flex-wrap:wrap}.styles{gap:8px}header .buttons{margin-left:0}#main:not(.split){grid-template-rows:265px auto}.gateway .check{white-space:normal;text-align:left}.gateway{padding-block:18px}}
 @media(max-height:700px){.gateway svg{width:52px;height:52px}.gateway{padding-block:12px}.gateway p{margin:8px 0}.deskbody{padding:8px 12px}.styles{margin:5px 0}.rule{margin:6px 0 8px}}
 
+
+#tour{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:none;outline:none;background:transparent;overflow:hidden}
+#tour::backdrop{background:transparent}
+#spot{position:absolute;border:2px solid #ffd782;border-radius:4px;box-shadow:0 0 0 200vmax #020806bf,inset 0 0 8px #fbc47255}
+#lesson{position:absolute;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:linear-gradient(135deg,#20372b,#0d1916);padding:17px;border:1px solid var(--gold);box-shadow:0 6px 25px #000b}
+#lesson h2{margin-top:5px;font-size:20px}#lesson small,.reviewPath{color:var(--gold)}
+#review{width:min(1120px,96vw);padding:16px}
+#review[open]{display:flex;flex-direction:column;gap:12px}
+#reviewList{overflow:auto;min-height:0;overscroll-behavior:contain}
+.reviewItem{padding:10px 0 18px;border-top:1px solid #655838;overflow-wrap:anywhere}
+.reviewPath{margin-bottom:7px;font-size:13px}
+.versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px}
+.versions>div{padding:12px;background:#0a1812;white-space:pre-wrap;min-width:0;font:16px/1.5 Georgia,serif}
+.versions b{display:block;color:#b8c5a9;font:600 12px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.versions>div+div mark{background:#346447;box-shadow:inset 0 -1px #8cd498}
+#reviewCount{color:var(--green)}#review h2{margin:0}
 </style></head>
 <body>
-<div id="loading"><section class="gateway"><svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg><h1>Scriptorium</h1><div class="tagline">Rogue Trader · Dialogue editor</div><div class="rule">◆</div><p>Open your Rogue Trader installation to browse dialogue, edit individual lines and build a localisation mod.</p><div id="phase" role="status">Checking for a local index…</div><progress id="meter" max="100" hidden></progress><div><button id="choose" class="primary">Choose Rogue Trader folder</button></div><input id="folderInput" type="file" webkitdirectory multiple hidden><div><button id="folderFallback" class="quiet small">Use the alternative folder picker</button></div><label class="check"><input id="remember" type="checkbox" checked>Remember this index in this browser</label><span class="muted">The editor reads the modding archive and installed translations on this computer. The alternative picker may say “Upload”. Scriptorium has no server and sends no files.</span><div class="row wrap" style="justify-content:center"><button id="again" hidden>Return to editor</button><button id="cancelScan" hidden>Cancel indexing</button><button id="forget" hidden>Clear index</button></div></section></div><div id="app" hidden>
+<div id="loading"><section class="gateway"><svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg><h1>Scriptorium</h1><div class="tagline">Rogue Trader · Dialogue editor</div><div class="rule">◆</div><p>Open your Rogue Trader installation to browse dialogue, edit individual lines and build a localisation mod.</p><div id="phase" role="status">Checking for a local index…</div><progress id="meter" max="100" hidden></progress><div><button id="choose" class="primary">Choose Rogue Trader folder</button></div><input id="folderInput" type="file" webkitdirectory multiple hidden><div><button id="folderFallback" class="quiet small">Use compatibility picker</button></div><label class="check"><input id="remember" type="checkbox" checked>Remember this index in this browser</label><span class="muted">Scriptorium reads only the modding archive and supported language files. Everything stays on this computer.</span><span id="pickerNote" class="muted">If direct access fails, use the compatibility picker. Your browser may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.</span><div class="row wrap" style="justify-content:center"><button id="again" hidden>Return to editor</button><button id="cancelScan" hidden>Cancel indexing</button><button id="forget" hidden>Clear index</button></div></section></div><div id="app" hidden>
 <header><div class="brand">
 <svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg>
 <div><h1>Scriptorium</h1><small>Rogue Trader · Dialogue editor</small></div></div>
@@ -81,14 +106,20 @@ label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-it
 <div class="buttons"><button id="new">New</button><button id="import">Import / Open</button><button id="save">Save project as a file</button><button id="settings">Mod details</button><button id="export" class="primary">Export mod</button><button id="help" title="Guide and shortcuts" aria-label="Help">?</button></div></header>
 <div class="rail"><div class="tabbar" id="tabs"><button data-scope="all">Archive<i id="allN"></i></button><button data-scope="imported">Imported<i id="impN"></i></button><button data-scope="edited">Edited<i id="editN"></i></button></div>
 <div class="search grow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" id="search" placeholder="Search text, folders or string ID…" aria-label="Search archive"><button id="everywhere" class="small quiet" title="Change search scope">All folders</button></div>
-<div class="row"><label class="check"><input type="checkbox" id="translateMode">Translation mode</label><select id="lang" aria-label="Translation language" hidden></select><button id="game" class="small">Game folder</button></div></div>
+<div class="row"><button id="reviewMod" class="small">Compare mod</button><button id="startTour" class="small">Guided tour</button><button id="game" class="small">Game folder</button></div></div>
 <main id="main">
 <section class="frame"><div class="panelhead">Folders<button class="quiet" id="root">All folders</button></div><div id="tree" class="scroll"></div><div class="row page"><button class="quiet small" id="toDialog">Dialogues</button><button class="quiet small" id="toEnd">Epilogues</button></div></section><div id="leftSplit" class="grip" role="separator" aria-label="Resize folders" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div>
 <section class="frame"><div class="panelhead"><span>Strings</span><small id="found"></small></div><div id="list" class="scroll"></div><div class="row page"><button id="pgPrev" aria-label="Previous page">‹</button><small id="pg"></small><button id="pgNext" aria-label="Next page">›</button></div></section>
 <div id="middleSplit" class="grip" role="separator" aria-label="Resize string list" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div><section class="frame" id="desk"><div class="panelhead"><span>Script desk</span><div class="row"><button id="back" title="Previous visited line">← Back</button><button id="forward" title="Next visited line">Forward →</button><button id="reveal">Show folder</button></div></div>
-<div id="empty" class="empty" hidden>Select a string from the archive to edit it.</div>
 <div class="scroll deskbody" id="body">
-<div class="crumbs" id="crumbs"></div><div class="titlebar"><h2 id="lineName"></h2></div><div class="row styles"><label>String display style<select id="view" aria-label="Preview mode"><option value="tags">Game tags preview</option><option value="female">Female RT preview</option><option value="male">Male RT preview</option></select></label><label class="check"><input type="checkbox" id="comparison" checked>String comparison</label></div>
+<div id="lineHeading"><div class="crumbs" id="crumbs"></div><div class="titlebar"><h2 id="lineName"></h2></div></div>
+<div class="row styles" role="group" aria-label="String display and translation"><label>String display style<select id="view" aria-label="String display style"><option value="tags">Game tags preview</option><option value="female">Female RT preview</option><option value="male">Male RT preview</option></select></label>
+<button type="button" class="switch" id="comparison" role="switch" aria-checked="true" aria-controls="compare legend">String comparison<span aria-hidden="true"></span></button>
+<button type="button" class="switch" id="translateMode" role="switch" aria-checked="false" aria-controls="lang transCard">Translation mode<span aria-hidden="true"></span></button>
+<select id="lang" aria-label="Translation language" hidden></select>
+</div>
+<div id="empty" class="empty" hidden>No matching strings. Try a different language, folder or search.</div>
+<div id="lineContent">
 <div class="row nodeinfo wrap"><span id="role"></span><span class="mono" id="guid"></span><button class="quiet small" id="copy">Copy ID</button></div>
 <div class="rule">◆</div>
 <div class="compare" id="compare">
@@ -99,7 +130,7 @@ label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-it
 <div class="difflegend" id="legend"><span>Original wording</span><span>Changes</span><div class="grow"></div><small id="diffstatus"></small></div><div id="hints" class="hints" hidden></div>
 <div id="warning"></div>
 <div id="flow"><div class="row flowhead spread wrap"><div class="cap">Dialogue links</div><div class="row"><button id="prevLinks" class="small"></button><button id="nextLinks" class="small"></button></div></div><div id="routes"></div></div>
-</div></section></main>
+</div></div></section></main>
 <footer><span id="saveMsg">Local session</span><span id="footerInfo"></span><span>Ctrl + S &nbsp; Save project as a file</span></footer></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="importBox"><div class="dialogtitle"><h2>Import / Open</h2><button data-close>×</button></div>
@@ -127,10 +158,23 @@ label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-it
 <p><b>Dialogue links</b> show possible incoming and outgoing lines from archive blueprints. Skill checks, alternatives, shared replies and page sequences may branch. The editor does not simulate your save or evaluate quest conditions. Changing a shared string affects every use of its ID.</p>
 <p><b>Game tags preview</b> is the editable view. Preview modes resolve simple {mf|male|female} tags. Red marks removed wording and green marks new wording. Compare the narration, name and formatting tags before exporting.</p>
 <p><b>Import / Open</b> accepts Owlcat localisation JSON and saved projects. Imported shows all imported IDs, including unchanged text. Edited shows the union of changes across languages. Use New to start a separate project.</p>
-<p><b>Translation mode</b> opens a language selector. Installed translations load with the game folder. Wider desks show all three fields side by side. Drag the brass dividers to resize panes, or double-click to reset them.</p><p><b>String comparison</b> toggles colour highlighting. Editable fields request browser spellchecking. Local writing hints flag repeated words and some common English grammar issues. Check suggestions against the speaker’s intended voice.</p>
+<p>Both switches are beside <b>String display style</b>. <b>Translation mode</b> opens a language selector. Installed translations load with the game folder. Wider desks show all three fields side by side. Drag the brass dividers to resize panes, or double-click to reset them.</p><p><b>String comparison</b> toggles colour highlighting. Editable fields request browser spellchecking. Local writing hints flag repeated words and some common English grammar issues. Check suggestions against the speaker’s intended voice.</p>
 <p><b>Ctrl + S</b> downloads a portable project backup. Browser draft storage is best effort. Use <b>Export</b> to build a standalone localisation mod or individual JSON files. No vanilla script is added to the mod.</p>
 <p id="sourceStatus" class="muted"></p><p>Use Game folder to rebuild after a patch or clear the browser’s local index. This unofficial tool includes no game files.</p>
-<div class="buttons"><button data-close class="primary">Return to editor</button></div></dialog>
+<div class="buttons"><button id="guideTour">Start guided tour</button><button data-close class="primary">Return to editor</button></div></dialog>
+<dialog id="tour" aria-labelledby="tourName">
+<div id="spot" aria-hidden="true"></div>
+<section id="lesson"><div aria-live="polite"><small id="tourStep"></small><h2 id="tourName"></h2><p id="tourText"></p></div>
+<div class="row wrap"><button id="skipTour" class="quiet">Skip tour</button><span class="grow"></span><button id="prevTour">Back</button><button id="nextTour" class="primary">Next</button></div></section>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+<div class="dialogtitle"><h2 id="reviewTitle">Mod comparison</h2><button data-close aria-label="Close comparison">×</button></div>
+<div class="row wrap"><select id="reviewLang" aria-label="Comparison language"></select>
+<label class="check"><input id="includeSame" type="checkbox">Include unchanged imports</label>
+<span class="grow"></span><button id="copyReport">Copy text</button><button id="saveReport" class="primary">Save as TXT</button></div>
+<div class="row wrap"><span id="reviewCount" class="grow" role="status"></span><button id="prevReview">Previous</button><button id="nextReview">Next</button></div>
+<div id="reviewList" tabindex="0"></div>
+</dialog>
 <dialog id="confirmBox"><div class="dialogtitle"><h2 id="confirmTitle"></h2></div><p id="confirmText"></p><div class="buttons"><button id="no">Cancel</button><button id="yes" class="primary">Continue</button></div></dialog>
 
 <script type="text/plain" id="scanner">
@@ -299,7 +343,7 @@ function checkTags(orig,s){
 }
 const languages=Object.keys(langs),makeTables=()=>Object.fromEntries(languages.map(k=>[k,new Map()]));
 let rows=[],ids=new Map(),references=makeTables(),archiveSize=0;
-function fresh(){return {meta:def(),edits:makeTables(),imported:new Set(),current:initial,lang:'enGB'}}
+function fresh(){return {meta:def(),edits:makeTables(),imported:new Set(),importLanguages:new Map(),current:initial,lang:'enGB'}}
 let project=fresh();
 function reference(lang,id,pr=project){return lang==='enGB'?rows[ids.get(id)]?.[2]:references[lang]?.[ids.get(id)]}
 function value(lang,id,pr=project){return pr.edits[lang].get(id)?.Text??reference(lang,id,pr)??''}
@@ -311,12 +355,16 @@ function setEdit(lang,id,Text,Offset=0,pr=project,allowBlank=false){
 const changedIDs=(pr=project)=>new Set(languages.flatMap(l=>Array.from(pr.edits[l].keys())));
 function snapshot(pr=project){
  const edits={};for(let l of languages)if(pr.edits[l].size){edits[l]={strings:Object.fromEntries(pr.edits[l])};}
- return {format:'Scriptorium/1',manifest:pr.meta,edits,imported:[...pr.imported],current:pr.current,lang:pr.lang}
+ return {format:'Scriptorium/1',manifest:pr.meta,edits,imported:[...pr.imported],importLanguages:[...pr.importLanguages],current:pr.current,lang:pr.lang}
 }
 function restore(obj){
  if(!['Scriptorium/1','Librarium/1'].includes(obj?.format)||!obj.edits||!Array.isArray(obj.imported))throw Error('This is not a Scriptorium project.');
  const pr=fresh();pr.meta=validateMeta(obj.manifest);pr.lang=languages.includes(obj.lang)?obj.lang:'enGB';
  for(let id of obj.imported){if(typeof id!=='string'||!uuid.test(id))throw Error('Invalid imported ID.');pr.imported.add(id)}
+ for(const [id,ls] of obj.importLanguages||[]){
+  if(!pr.imported.has(id)||!Array.isArray(ls)||!ls.every(l=>languages.includes(l)))throw Error('Invalid import languages.');
+  pr.importLanguages.set(id,[...new Set(ls)])
+ }
  for(let [l,doc] of Object.entries(obj.edits)){
  if(!languages.includes(l))throw Error('Unsupported language '+l);
  for(let [id,r] of parseLoc(doc)){setEdit(l,id,r.Text,r.Offset,pr,true)}
@@ -326,7 +374,9 @@ function restore(obj){
 }
 function merge(language,map,pr=project){
  if(!languages.includes(language))throw Error('Invalid language');
- for(let [id,item] of map){setEdit(language,id,item.Text,item.Offset,pr,true);pr.imported.add(id)}
+ for(let [id,item] of map){setEdit(language,id,item.Text,item.Offset,pr,true);pr.imported.add(id);
+ const ls=pr.importLanguages.get(id)||[];if(!ls.includes(language))ls.push(language);pr.importLanguages.set(id,ls)
+ }
  if(map.size)pr.current=map.keys().next().value;
  pr.lang=language
 }
@@ -495,11 +545,11 @@ function paint(){
  $('tbg').innerHTML=(original===undefined?'':right)+'\n';$('tpreview').innerHTML=right;hidden('tlayer',!edit);hidden('tpreview',edit);
  syncScroll($('translation'),$('tbg'));$('trevert').disabled=!project.edits[lang].has(id);$('copyEn').disabled=!edit
  }
- deskWarnings();showHints();hidden('legend',!$('comparison').checked);resizeFields()
+ deskWarnings();showHints();hidden('legend',!switchOn('comparison'));resizeFields()
 }
 function drawDesk(){
  const i=currentIndex(),r=rows[i];const present=!!r&&results.length>0;
- hidden('body',!present);hidden('empty',present);$('reveal').disabled=!present;$('back').disabled=!back.length;$('forward').disabled=!forward.length;
+ hidden('lineHeading',!present);hidden('lineContent',!present);hidden('empty',present);$('reveal').disabled=!present;$('back').disabled=!back.length;$('forward').disabled=!forward.length;
  if(!present)return;selected=i;
  const parts=folderParts(folders[i]);$('crumbs').replaceChildren();for(let path of parts){if($('crumbs').childElementCount)$('crumbs').append(el('span','','›'));$('crumbs').append(btn('quiet',path.split('/').pop(),()=>showFolder(path)))}
  text('lineName',nameFor(i));text('guid',r[0]);text('role',[kind(i),r[3]==='Answer'?'Player choice':r[4],r[6]&2?'Entry point':'',r[6]&1?'Conditional':''].filter(Boolean).join(' · '));
@@ -573,7 +623,128 @@ function exportBox(){
  for(let id of ['outLang','zip','json'])$(id).disabled=!list.length;
  $('exportBox').showModal()
 }
+const lessons=[
+ ['game','Load the game','Select the installation folder here to rebuild the local index after a game update. You can also clear the cached index here.'],
+ ['import','Open an existing mod','Choose a localisation JSON and check its language, or open a saved project. To start from scratch, simply edit a game line.'],
+ ['tabs','Choose a collection','Archive shows all strings. Imported includes unchanged lines from a mod. Edited shows changes in any language.'],
+ ['tree','Browse folders','Expand a folder to narrow the list. Use the shortcuts below the tree to jump to dialogues or epilogues.'],
+ ['search','Find a passage','Type a phrase, path or string ID. Switch between all folders and the current folder using the button beside the search field.'],
+ ['list','Select a string','Select a result to see its text. Show folder takes you to the surrounding lines. Drag the brass dividers to resize panes.'],
+ ['view','Choose a display style','Game tags preview lets you edit. The female and male previews show how the game will resolve gender tags.'],
+ ['compare','Edit the dialogue','Read the original on the left and type in Edited. Preserve formatting tags. Revert restores the original for that field.'],
+ ['comparison','Check your changes','Switch comparison on to highlight removed words in red and additions in green. Turning it off leaves your edits intact.'],
+ ['translateMode','Translate a line','Switch on Translation mode and select a language. Enter your translation in the third field. The installed translation appears above it when available.'],
+ ['flow','Follow the conversation','Use Previous or Next under Dialogue links to inspect branches. Back returns to the last line you visited.'],
+ ['reviewMod','Review the whole mod','Compare mod collects changes across folders. Filter by language, include unchanged imports if needed, then copy or save the complete filtered report.'],
+ ['save','Keep a backup','Use Save project as a file or Ctrl+S to keep your edits and mod details. Reopen this file with Import / Open.'],
+ ['settings','Name your mod','Set the mod name, a unique folder name, the author and version before packaging.'],
+ ['export','Export your work','Export mod creates a ZIP of edited lines or a single language JSON. You can replay this tour at any time.']
+];
+let tourSteps=[],step=0;
+function positionTour(){
+ if(!$('tour').open)return;
+ const r=$(tourSteps[step][0]).getBoundingClientRect(),card=$('lesson'),w=window.innerWidth,h=window.innerHeight;
+ const left=Math.max(2,r.left-4),top=Math.max(2,r.top-4),right=Math.min(w-2,r.right+4),bottom=Math.min(h-2,r.bottom+4);
+ Object.assign($('spot').style,{left:left+'px',top:top+'px',width:Math.max(0,right-left)+'px',height:Math.max(0,bottom-top)+'px'});
+ const a=card.offsetWidth,b=card.offsetHeight;
+ let x=(left+right-a)/2,y=bottom+14;
+ if(y+b>h-12){
+  if(top>=b+26)y=top-b-14;
+  else if(w-right>=a+26||left>=a+26){x=w-right>=a+26?right+14:left-a-14;y=(top+bottom-b)/2}
+  else y=top>h-bottom?12:h-b-12
+ }
+ card.style.left=clamp(12,x,w-a-12)+'px';card.style.top=clamp(12,y,h-b-12)+'px'
+}
+function visit(n){
+ if(n>=tourSteps.length){$('tour').close();return}
+ step=Math.max(0,n);
+ const [id,title,copy]=tourSteps[step];
+ text('tourStep','STEP '+(step+1)+' / '+tourSteps.length);text('tourName',title);text('tourText',copy);
+ $('prevTour').disabled=!step;text('nextTour',step===tourSteps.length-1?'Finish':'Next');
+ $(id).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ $('lesson').scrollTop=0;positionTour()
+}
+function startTour(){
+ tourSteps=lessons.filter(([id])=>$(id).getClientRects().length);
+ if(!tourSteps.length)return;
+ $('tour').showModal();visit(0);$('nextTour').focus()
+}
+let report=[],reportPage=0;
+const perPage=25;
+function collectReport(filter,include){
+ const entries=[];
+ for(const l of languages){
+  if(filter&&filter!==l)continue;
+  const idsForLang=new Set(project.edits[l].keys());
+  if(include)for(const [id,ls] of project.importLanguages)if(ls.includes(l))idsForLang.add(id);
+  for(const id of idsForLang){
+   const before=reference(l,id),after=value(l,id);
+   if(before===undefined&&!project.edits[l].has(id))continue;
+   entries.push({id,l,path:rows[ids.get(id)]?.[1]||'Unmapped',before,after})
+  }
+ }
+ if(include&&!filter)for(const id of project.imported){
+  if(!project.importLanguages.has(id)&&!languages.some(l=>project.edits[l].has(id)))
+   entries.push({id,l:'Legacy import · language unknown',path:rows[ids.get(id)]?.[1]||'Unmapped',legacy:true})
+ }
+ return entries.sort((a,b)=>a.path.localeCompare(b.path)||a.id.localeCompare(b.id)||a.l.localeCompare(b.l))
+}
+function reportHeading(r){return r.l+' · '+r.path+' · '+r.id}
+function versions(r){
+ if(r.legacy)return ['[Original language unavailable]','[Reimport the JSON to compare this line]'];
+ return [r.before===undefined?'[No installed reference]':r.before||'[Empty]',r.after||'[Empty]']
+}
+function reportText(){
+ return report.map(r=>{
+  const [a,b]=versions(r);
+  return reportHeading(r)+'\nOriginal:\n'+a+'\nMod:\n'+b
+ }).join('\n\n')
+}
+function renderReport(){
+ const box=$('reviewList'),count=report.length,start=reportPage*perPage;
+ box.replaceChildren();box.scrollTop=0;
+ text('reviewCount',count?number(start+1)+'–'+number(Math.min(count,start+perPage))+' of '+number(count)+' lines · Copy and TXT include all pages':'No matching lines. Edit a string or import a mod.');
+ $('prevReview').disabled=!reportPage;$('nextReview').disabled=start+perPage>=count;
+ $('copyReport').disabled=$('saveReport').disabled=!count;
+ for(const r of report.slice(start,start+perPage)){
+  const item=el('article','reviewItem'),pair=el('div','versions');
+  const [a,b]=versions(r),html=r.before===undefined?[escapeHTML(a),escapeHTML(b)]:diff(a,b);
+  for(let i=0;i<2;i++){
+   const col=el('div'),span=el('span');span.innerHTML=html[i];
+   col.append(el('b','',i?'Mod':'Original'),span);pair.append(col)
+  }
+  item.append(el('div','reviewPath',reportHeading(r)),pair);box.append(item)
+ }
+}
+function refreshReport(){
+ reportPage=0;report=collectReport($('reviewLang').value,$('includeSame').checked);renderReport()
+}
+function bindExtras(){
+ on('startTour',startTour);on('guideTour',()=>{$('guide').close();startTour()});
+ on('skipTour',()=>$('tour').close());on('prevTour',()=>visit(step-1));on('nextTour',()=>visit(step+1));
+ $('tour').onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();visit(step+(e.key==='ArrowRight'?1:-1))}};
+ window.addEventListener('resize',positionTour);document.addEventListener('scroll',positionTour,true);
+ on('reviewMod',()=>{
+  opts('reviewLang',[['','All languages'],...languages.filter(l=>project.edits[l].size||[...project.importLanguages.values()].some(ls=>ls.includes(l))).map(l=>[l,langs[l]+' · '+l])]);
+  $('includeSame').checked=false;refreshReport();$('review').showModal()
+ });
+ $('reviewLang').onchange=$('includeSame').onchange=refreshReport;
+ $('review').onclose=()=>{report=[];$('reviewList').replaceChildren()};
+ on('prevReview',()=>{reportPage--;renderReport()});on('nextReview',()=>{reportPage++;renderReport()});
+ on('saveReport',()=>download(project.meta.UniqueName+'-comparison.txt',new Blob([reportText()],{type:'text/plain;charset=utf-8'})));
+ on('copyReport',async()=>{
+  const content=reportText();
+  try{await navigator.clipboard.writeText(content);text('reviewCount','Copied all '+number(report.length)+' lines.')}
+  catch{
+   const t=el('textarea');t.value=content;$('review').append(t);t.select();
+   let copied=false;try{copied=document.execCommand('copy')}catch{}t.remove();
+   text('reviewCount',copied?'Comparison copied.':'Clipboard unavailable. Save as TXT to get all lines.')
+  }
+ })
+}
+
 function bind(){
+ bindExtras();
  opts('lang',languages.filter(l=>l!=='enGB').map(l=>[l,langs[l]+' · '+l]));opts('inLang',languages.map(l=>[l,l+' · '+langs[l]]));
  for(let b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
  for(let b of $('tabs').children)b.onclick=()=>switchScope(b.dataset.scope);
@@ -585,7 +756,7 @@ function bind(){
  on('back',()=>{if(back.length){forward.push(currentIndex());jump(back.pop(),true,false)}});
  on('forward',()=>{if(forward.length){back.push(currentIndex());jump(forward.pop(),true,false)}});
  on('reveal',()=>showFolder(folders[currentIndex()]));on('copy',async()=>{try{await navigator.clipboard.writeText(project.current);toast('String ID copied')}catch{let r=document.createRange();r.selectNodeContents($('guid'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Press Ctrl+C to copy the selected ID')}});
- $('view').onchange=paint;
+ $('view').onchange=()=>{if(results.length)paint()};
  
  $('editor').oninput=()=>editLine('enGB',$('editor').value);
  $('translation').oninput=()=>editLine(project.lang,$('translation').value);
@@ -609,8 +780,10 @@ function bind(){
 
 let widths={left:.18,middle:.21,pair:.5,first:.32,second:.34},preferred='ruRU';
 const layoutKey='Scriptorium.panes.v1';
+function switchOn(id){return $(id).getAttribute('aria-checked')==='true'}
+function setSwitch(id,enabled){$(id).setAttribute('aria-checked',String(enabled))}
 function saveLayout(){
- try{localStorage.setItem(layoutKey,JSON.stringify({widths,preferred,compare:$('comparison').checked}))}catch{}
+ try{localStorage.setItem(layoutKey,JSON.stringify({widths,preferred,compare:switchOn('comparison')}))}catch{}
 }
 const clamp=(a,x,b)=>Math.max(a,Math.min(x,b));
 function resizeAll(){
@@ -657,7 +830,7 @@ function bindSplitter(id,area,index){
 }
 function syncLang(){
  const enabled=project.lang!=='enGB';if(enabled)preferred=project.lang;
- $('translateMode').checked=enabled;hidden('lang',!enabled);$('lang').value=preferred;
+ setSwitch('translateMode',enabled);hidden('lang',!enabled);$('lang').value=preferred;
  $('translation').lang=LANG_TAGS[preferred];$('translation').spellcheck=true;
  resizeFields()
 }
@@ -665,7 +838,7 @@ function applyLanguage(l){
  project.lang=l;syncLang();runFilter({follow:true});saveLayout();saveSoon();
  if(l!=='enGB'&&results.length&&$('compare').dataset.columns!=='3')$('transCard').scrollIntoView({block:'nearest'})
 }
-function showDiff(a,b){return $('comparison').checked?diff(a,b):[escapeHTML(a),escapeHTML(b)]}
+function showDiff(a,b){return switchOn('comparison')?diff(a,b):[escapeHTML(a),escapeHTML(b)]}
 // Small offline checks complement the spelling suggestions provided by the browser.
 function writingHints(text,locale){
  const plain=text.replace(/\{[^{}]*\}|<[^>]*>/g,' '),out=[];
@@ -691,12 +864,15 @@ function bindLayout(){
  try{let prefs=JSON.parse(localStorage.getItem(layoutKey));if(prefs){
  for(let k of Object.keys(widths))if(Number.isFinite(prefs.widths?.[k]))widths[k]=prefs.widths[k];
  if(languages.includes(prefs.preferred)&&prefs.preferred!=='enGB')preferred=prefs.preferred;
- $('comparison').checked=prefs.compare!==false
+ setSwitch('comparison',prefs.compare!==false)
  }}catch{}
  bindSplitter('leftSplit','main',0);bindSplitter('middleSplit','main',1);
  bindSplitter('englishSplit','compare',0);bindSplitter('translationSplit','compare',1);
- $('comparison').onchange=()=>{saveLayout();if(loaded)paint()};
- $('translateMode').onchange=()=>applyLanguage($('translateMode').checked?preferred:'enGB');
+ on('comparison',()=>{
+  setSwitch('comparison',!switchOn('comparison'));
+  saveLayout();if(loaded&&results.length)paint()
+ });
+ on('translateMode',()=>applyLanguage(switchOn('translateMode')?'enGB':preferred));
  $('lang').onchange=()=>applyLanguage($('lang').value);
  window.addEventListener('resize',resizeAll);
  new ResizeObserver(resizeFields).observe($('compare'))
@@ -733,8 +909,12 @@ function startupError(e){
  stateLabel(e.name==='AbortError'?'Selection cancelled.':e.message||String(e));
 }
 function rootFiles(files){
+ const wanted=new Set([archivePath,...languages.map(l=>localePath+l+'.json')].map(p=>p.toLowerCase()));
  const m=new Map();
- for(let f of files){let p=f.webkitRelativePath.split('/').slice(1).join('/');m.set(p.toLowerCase(),f)}
+ for(const f of files){
+  const path=f.webkitRelativePath,relative=path.slice(path.indexOf('/')+1).toLowerCase();
+  if(wanted.has(relative))m.set(relative,f)
+ }
  return p=>m.get(p.toLowerCase())
 }
 async function gather(get){
@@ -805,11 +985,21 @@ async function useData(data){
 }
 async function boot(){
  bind();bindLayout();
+ if(!window.showDirectoryPicker){
+  hidden('folderFallback',true);
+  text('pickerNote','This browser uses the compatibility picker. It may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.')
+ }
  on('game',()=>{if(dirty)persist();$('loading').hidden=false;loading(false);stateLabel($('sourceStatus').textContent)});
  on('again',()=>{$('loading').hidden=true;resizeAll()});
  on('choose',pick);on('folderFallback',()=>$('folderInput').click());
  $('folderInput').onchange=async e=>{
- try{if(!e.target.files?.length)return;loading(true);const fileSet=await gather(rootFiles(e.target.files));e.target.value='';scan(fileSet)}catch(err){startupError(err)}
+ if(!e.target.files?.length)return;
+ try{
+  loading(true);
+  const get=rootFiles(e.target.files);
+  e.target.value='';
+  scan(await gather(get))
+ }catch(err){startupError(err)}
  };
  on('cancelScan',()=>startupError(Error('Indexing cancelled.')));
  on('forget',async()=>{try{await cacheAction('delete');activeCache=false;loading(false);stateLabel('Cached index removed. Your project is unchanged.')}catch(e){startupError(e)}});
