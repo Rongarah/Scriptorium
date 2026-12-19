@@ -1,0 +1,6 @@
+# Keep extracted data, projects and local test output out of source control.
+*
+!.gitignore
+!README.md
+!Scriptorium.html
+
