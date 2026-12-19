@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>Scriptorium · Rogue Trader dialogue editor</title>
+<title>Scriptorium · Rogue Trader dialogue viewer and editor</title>
 <style>
 *{box-sizing:border-box;scrollbar-color:#786b4f #101716;scrollbar-width:thin}
 :root{color-scheme:dark;--gold:#e5c991;--brass:#87704b;--green:#afe1b8;--dim:#a4b1a6;--ink:#07130f;--line:#394a40;--ivory:#ebe5d3;--metal:linear-gradient(180deg,#30342e,#171d1b 50%,#121714);--glass:radial-gradient(ellipse at 50% 5%,#132a22,transparent 95%),#07100f}
@@ -96,14 +96,22 @@ label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-it
 .versions b{display:block;color:#b8c5a9;font:600 12px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
 .versions>div+div mark{background:#346447;box-shadow:inset 0 -1px #8cd498}
 #reviewCount{color:var(--green)}#review h2{margin:0}
+
+.language{font:13px "Segoe UI",sans-serif;max-width:145px;color:var(--gold);padding:7px}
+#startLanguage{margin-bottom:12px}header,.rail,.rail .row,.page{flex-wrap:wrap}header .brand{max-width:330px}header .buttons{min-width:0}header .brand small{letter-spacing:1px}#desk .panelhead .row{flex-wrap:wrap}
+.brand small{white-space:normal}.brand{min-width:0}.rail .search{min-width:min(210px,100%)}
+header .buttons{justify-content:flex-end;flex:1 1 auto}.buttons button,.panelhead button,.page button,.styles .switch{white-space:normal;overflow-wrap:anywhere}
+#review select,#review input[type=checkbox]{width:auto}#review label.check{flex-direction:row;white-space:normal}
+#guide{overflow:auto}#guide p b{color:var(--gold)}
+@media(max-width:760px){header .buttons{justify-content:flex-start}.rail .search{min-width:100%}.tabbar{flex-wrap:wrap;max-width:100%}}
 </style></head>
 <body>
-<div id="loading"><section class="gateway"><svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg><h1>Scriptorium</h1><div class="tagline">Rogue Trader · Dialogue editor</div><div class="rule">◆</div><p>Open your Rogue Trader installation to browse dialogue, edit individual lines and build a localisation mod.</p><div id="phase" role="status">Checking for a local index…</div><progress id="meter" max="100" hidden></progress><div><button id="choose" class="primary">Choose Rogue Trader folder</button></div><input id="folderInput" type="file" webkitdirectory multiple hidden><div><button id="folderFallback" class="quiet small">Use compatibility picker</button></div><label class="check"><input id="remember" type="checkbox" checked>Remember this index in this browser</label><span class="muted">Scriptorium reads only the modding archive and supported language files. Everything stays on this computer.</span><span id="pickerNote" class="muted">If direct access fails, use the compatibility picker. Your browser may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.</span><div class="row wrap" style="justify-content:center"><button id="again" hidden>Return to editor</button><button id="cancelScan" hidden>Cancel indexing</button><button id="forget" hidden>Clear index</button></div></section></div><div id="app" hidden>
+<div id="loading"><section class="gateway"><svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg><h1>Scriptorium</h1><div class="tagline">Rogue Trader · Dialogue viewer and editor</div><div class="rule">◆</div><p>Open your Rogue Trader installation to browse dialogue, edit individual lines and build a localisation mod.</p><select class="language" id="startLanguage" aria-label="Interface language" title="Interface language"></select><div id="phase" role="status">Checking for a local index…</div><progress id="meter" max="100" hidden></progress><div><button id="choose" class="primary">Choose Rogue Trader folder</button></div><input id="folderInput" type="file" webkitdirectory multiple hidden><div><button id="folderFallback" class="quiet small">Use compatibility picker</button></div><label class="check"><input id="remember" type="checkbox" checked>Remember this index in this browser</label><span class="muted">Scriptorium reads only the modding archive and supported language files. Everything stays on this computer.</span><span id="pickerNote" class="muted">If direct access fails, use the compatibility picker. Your browser may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.</span><div class="row wrap" style="justify-content:center"><button id="again" hidden>Return to editor</button><button id="cancelScan" hidden>Cancel indexing</button><button id="forget" hidden>Clear index</button></div></section></div><div id="app" hidden>
 <header><div class="brand">
 <svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg>
-<div><h1>Scriptorium</h1><small>Rogue Trader · Dialogue editor</small></div></div>
+<div><h1>Scriptorium</h1><small>Rogue Trader · Dialogue viewer and editor</small></div></div>
 <div class="projectname grow"><small>Current project</small><span id="projectName"></span></div>
-<div class="buttons"><button id="new">New</button><button id="import">Import / Open</button><button id="save">Save project as a file</button><button id="settings">Mod details</button><button id="export" class="primary">Export mod</button><button id="help" title="Guide and shortcuts" aria-label="Help">?</button></div></header>
+<div class="buttons"><button id="new">New</button><button id="import">Import / Open</button><button id="save">Save project as a file</button><button id="settings">Mod details</button><button id="export" class="primary">Export mod</button><select class="language" id="uiLanguage" aria-label="Interface language" title="Interface language"></select><button id="help" title="Guide and shortcuts" aria-label="Help">?</button></div></header>
 <div class="rail"><div class="tabbar" id="tabs"><button data-scope="all">Archive<i id="allN"></i></button><button data-scope="imported">Imported<i id="impN"></i></button><button data-scope="edited">Edited<i id="editN"></i></button></div>
 <div class="search grow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" id="search" placeholder="Search text, folders or string ID…" aria-label="Search archive"><button id="everywhere" class="small quiet" title="Change search scope">All folders</button></div>
 <div class="row"><button id="reviewMod" class="small">Compare mod</button><button id="startTour" class="small">Guided tour</button><button id="game" class="small">Game folder</button></div></div>
@@ -154,14 +162,14 @@ label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-it
 <button id="json" class="full">Download JSON</button>
 <p class="muted">The ZIP includes every edited language. Extract the mod folder into your Owlcat modifications directory and enable it in your mod manager. Never overwrite the game’s original files.</p></dialog>
 <dialog id="guide"><div class="dialogtitle"><h2>Scriptorium · Field guide</h2><button data-close>×</button></div>
-<p>Browse <b>Folders</b> or search by text, folder name, speaker ID or GUID. The search button switches between all folders and the selected subtree. Click a line, then use <b>Show folder</b> to see its neighbours.</p>
+<div id="englishGuide"><p>Browse <b>Folders</b> or search by text, folder name, speaker ID or GUID. The search button switches between all folders and the selected subtree. Click a line, then use <b>Show folder</b> to see its neighbours.</p>
 <p><b>Dialogue links</b> show possible incoming and outgoing lines from archive blueprints. Skill checks, alternatives, shared replies and page sequences may branch. The editor does not simulate your save or evaluate quest conditions. Changing a shared string affects every use of its ID.</p>
 <p><b>Game tags preview</b> is the editable view. Preview modes resolve simple {mf|male|female} tags. Red marks removed wording and green marks new wording. Compare the narration, name and formatting tags before exporting.</p>
 <p><b>Import / Open</b> accepts Owlcat localisation JSON and saved projects. Imported shows all imported IDs, including unchanged text. Edited shows the union of changes across languages. Use New to start a separate project.</p>
 <p>Both switches are beside <b>String display style</b>. <b>Translation mode</b> opens a language selector. Installed translations load with the game folder. Wider desks show all three fields side by side. Drag the brass dividers to resize panes, or double-click to reset them.</p><p><b>String comparison</b> toggles colour highlighting. Editable fields request browser spellchecking. Local writing hints flag repeated words and some common English grammar issues. Check suggestions against the speaker’s intended voice.</p>
 <p><b>Ctrl + S</b> downloads a portable project backup. Browser draft storage is best effort. Use <b>Export</b> to build a standalone localisation mod or individual JSON files. No vanilla script is added to the mod.</p>
 <p id="sourceStatus" class="muted"></p><p>Use Game folder to rebuild after a patch or clear the browser’s local index. This unofficial tool includes no game files.</p>
-<div class="buttons"><button id="guideTour">Start guided tour</button><button data-close class="primary">Return to editor</button></div></dialog>
+</div><div id="translatedGuide" hidden></div><div class="buttons"><button id="guideTour">Start guided tour</button><button data-close class="primary">Return to editor</button></div></dialog>
 <dialog id="tour" aria-labelledby="tourName">
 <div id="spot" aria-hidden="true"></div>
 <section id="lesson"><div aria-live="polite"><small id="tourStep"></small><h2 id="tourName"></h2><p id="tourText"></p></div>
@@ -285,19 +293,83 @@ self.onmessage=async e=>{
 <script>
 'use strict';
 const langs={enGB:'English',deDE:'Deutsch',esES:'Español',frFR:'Français',jaJP:'日本語',ruRU:'Русский',trTR:'Türkçe',zhCN:'简体中文'};
-const def=()=>({DisplayName:'Localisation Mod',UniqueName:'LocalisationMod',Author:'',Version:'1.0.0',Description:'Custom localisation for Rogue Trader.',Repository:'',HomePage:'',Dependencies:[]});
+// Interface text only. Locale keys, user content and game data remain untouched.
+const translations={"Dialogue viewer and editor":["Dialoganzeige und -editor","Visor y editor de diálogos","Visionneuse et éditeur de dialogues","会話ビューアー・エディター","Просмотр и редактирование диалогов","Diyalog görüntüleyici ve düzenleyici","对话查看与编辑"],"Interface language":["Oberflächensprache","Idioma de la interfaz","Langue de l’interface","表示言語","Язык интерфейса","Arayüz dili","界面语言"],"Choose Rogue Trader folder":["Rogue-Trader-Ordner wählen","Elegir carpeta de Rogue Trader","Choisir le dossier de Rogue Trader","Rogue Trader のフォルダーを選択","Выбрать папку Rogue Trader","Rogue Trader klasörünü seç","选择 Rogue Trader 文件夹"],"Use compatibility picker":["Kompatibilitätsmodus","Usar selector compatible","Sélecteur de compatibilité","互換モードで選択","Выбрать в режиме совместимости","Uyumluluk modunda seç","使用兼容模式选择"],"Remember this index in this browser":["Index im Browser speichern","Guardar el índice en este navegador","Conserver l’index dans ce navigateur","このブラウザーに索引を保存","Сохранить индекс в этом браузере","Dizini bu tarayıcıda sakla","在此浏览器中保存索引"],"Return to editor":["Zurück zum Editor","Volver al editor","Retour à l’éditeur","編集に戻る","Вернуться в редактор","Düzenleyiciye dön","返回编辑器"],"Cancel indexing":["Indizierung abbrechen","Cancelar indexación","Annuler l’indexation","索引作成を中止","Отменить индексацию","Dizin oluşturmayı iptal et","取消索引"],"Clear index":["Index löschen","Borrar índice","Effacer l’index","索引を削除","Удалить индекс","Dizini sil","清除索引"],"Current project":["Aktuelles Projekt","Proyecto actual","Projet actuel","現在のプロジェクト","Текущий проект","Geçerli proje","当前项目"],"New":["Neu","Nuevo","Nouveau","新規","Создать","Yeni","新建"],"Import / Open":["Importieren / Öffnen","Importar / Abrir","Importer / Ouvrir","取込・開く","Импорт / Открыть","İçe aktar / Aç","导入 / 打开"],"Save project as a file":["Projekt als Datei speichern","Guardar proyecto en archivo","Enregistrer le projet dans un fichier","プロジェクトをファイルに保存","Сохранить проект в файл","Projeyi dosyaya kaydet","将项目保存为文件"],"Mod details":["Mod-Details","Datos del mod","Détails du mod","MOD 設定","Описание мода","Mod bilgileri","模组信息"],"Export mod":["Mod exportieren","Exportar mod","Exporter le mod","MOD を出力","Экспорт мода","Modu dışa aktar","导出模组"],"Archive":["Archiv","Archivo","Archives","アーカイブ","Архив","Arşiv","档案"],"Imported":["Importiert","Importado","Importé","取込済み","Импорт","İçe aktarılan","已导入"],"Edited":["Bearbeitet","Editado","Modifié","編集済み","Изменено","Düzenlenen","已编辑"],"All folders":["Alle Ordner","Todas las carpetas","Tous les dossiers","全フォルダー","Все папки","Tüm klasörler","所有文件夹"],"This folder":["Dieser Ordner","Esta carpeta","Ce dossier","このフォルダー","Эта папка","Bu klasör","当前文件夹"],"Compare mod":["Mod vergleichen","Comparar mod","Comparer le mod","MOD を比較","Сравнить мод","Modu karşılaştır","比较模组"],"Guided tour":["Rundgang","Visita guiada","Visite guidée","操作ガイド","Обучение","Rehber","操作指南"],"Game folder":["Spielordner","Carpeta del juego","Dossier du jeu","ゲームフォルダー","Папка игры","Oyun klasörü","游戏目录"],"Folders":["Ordner","Carpetas","Dossiers","フォルダー","Папки","Klasörler","文件夹"],"Dialogues":["Dialoge","Diálogos","Dialogues","会話","Диалоги","Diyaloglar","对话"],"Epilogues":["Epiloge","Epílogos","Épilogues","エピローグ","Эпилоги","Son sözler","尾声"],"Strings":["Texte","Textos","Textes","テキスト","Строки","Metinler","文本"],"Script desk":["Textansicht","Área de edición","Espace de travail","編集画面","Рабочая область","Çalışma alanı","编辑区"],"Back":["Zurück","Atrás","Retour","戻る","Назад","Geri","返回"],"Forward":["Vorwärts","Adelante","Avancer","進む","Вперёд","İleri","前进"],"Show folder":["Ordner anzeigen","Ver carpeta","Voir le dossier","場所を表示","Показать папку","Klasörü göster","显示文件夹"],"String display style":["Textansicht","Vista del texto","Affichage du texte","表示形式","Отображение текста","Metin görünümü","文本显示方式"],"Game tags preview":["Spiel-Tags anzeigen","Etiquetas del juego","Balises du jeu","ゲームタグ表示","С тегами игры","Oyun etiketleri","显示游戏标签"],"Female RT preview":["Vorschau (weiblich)","Vista femenina","Aperçu féminin","女性主人公","Женский вариант","Kadın karakter","女性主角预览"],"Male RT preview":["Vorschau (männlich)","Vista masculina","Aperçu masculin","男性主人公","Мужской вариант","Erkek karakter","男性主角预览"],"String comparison":["Textvergleich","Comparar textos","Comparaison","差分表示","Сравнение строк","Metin karşılaştırma","文本对比"],"Translation mode":["Übersetzungsmodus","Modo de traducción","Mode traduction","翻訳モード","Режим перевода","Çeviri modu","翻译模式"],"Copy ID":["ID kopieren","Copiar ID","Copier l’ID","ID をコピー","Копировать ID","Kimliği kopyala","复制 ID"],"Original":["Original","Original","Original","原文","Оригинал","Özgün","原文"],"Revert":["Zurücksetzen","Revertir","Rétablir","元に戻す","Вернуть","Geri al","还原"],"Copy English":["Englisch kopieren","Copiar inglés","Copier l’anglais","英語をコピー","Вставить английский","İngilizceyi kopyala","复制英文"],"Original wording":["Originaltext","Texto original","Texte initial","変更前","Исходный текст","Özgün metin","原始文本"],"Changes":["Änderungen","Cambios","Modifications","変更点","Изменения","Değişiklikler","改动"],"Dialogue links":["Dialogverknüpfungen","Enlaces de diálogo","Liens du dialogue","会話の分岐","Связи реплик","Diyalog bağlantıları","对话分支"],"Local session":["Lokale Sitzung","Sesión local","Session locale","ローカルセッション","Локальный сеанс","Yerel oturum","本地会话"],"File":["Datei","Archivo","Fichier","ファイル","Файл","Dosya","文件"],"Language for mod JSON":["Sprache der Mod-JSON","Idioma del JSON del mod","Langue du JSON du mod","MOD の JSON 言語","Язык JSON мода","Mod JSON dili","模组 JSON 语言"],"Cancel":["Abbrechen","Cancelar","Annuler","キャンセル","Отмена","İptal","取消"],"Open file":["Datei öffnen","Abrir archivo","Ouvrir le fichier","ファイルを開く","Открыть файл","Dosya aç","打开文件"],"Display name":["Anzeigename","Nombre visible","Nom affiché","表示名","Название","Görünen ad","显示名称"],"Unique name and folder":["Eindeutige ID und Ordner","ID único y carpeta","Identifiant unique et dossier","固有名とフォルダー","Уникальный ID и папка","Benzersiz ad ve klasör","唯一名称和文件夹"],"Author":["Autor","Autor","Auteur","作者","Автор","Yazar","作者"],"Version":["Version","Versión","Version","バージョン","Версия","Sürüm","版本"],"Description":["Beschreibung","Descripción","Description","説明","Описание","Açıklama","说明"],"Apply details":["Übernehmen","Aplicar","Appliquer","適用","Применить","Uygula","应用"],"Export changes":["Änderungen exportieren","Exportar cambios","Exporter les modifications","変更を出力","Экспорт изменений","Değişiklikleri aktar","导出改动"],"Edit mod details":["Mod-Details bearbeiten","Editar datos del mod","Modifier les détails","MOD 設定を編集","Изменить описание","Mod bilgilerini düzenle","编辑模组信息"],"Download mod ZIP":["Mod-ZIP herunterladen","Descargar ZIP del mod","Télécharger le ZIP du mod","MOD の ZIP を保存","Скачать ZIP мода","Mod ZIP’ini indir","下载模组 ZIP"],"Single localisation file":["Einzelne Sprachdatei","Archivo de idioma individual","Un seul fichier de langue","単一の言語ファイル","Один файл локализации","Tek dil dosyası","单个本地化文件"],"Download JSON":["JSON herunterladen","Descargar JSON","Télécharger le JSON","JSON を保存","Скачать JSON","JSON indir","下载 JSON"],"Field guide":["Handbuch","Manual","Manuel","手引き","Справка","Kılavuz","使用手册"],"Start guided tour":["Rundgang starten","Empezar visita","Démarrer la visite","ガイドを開始","Начать обучение","Rehberi başlat","开始引导"],"Skip tour":["Überspringen","Omitir","Passer","スキップ","Пропустить","Atla","跳过"],"Next":["Weiter","Siguiente","Suivant","次へ","Далее","İleri","下一步"],"Previous":["Zurück","Anterior","Précédent","前へ","Назад","Önceki","上一步"],"Finish":["Fertig","Finalizar","Terminer","終了","Завершить","Bitir","完成"],"STEP":["SCHRITT","PASO","ÉTAPE","手順","ШАГ","ADIM","步骤"],"Mod comparison":["Mod-Vergleich","Comparación del mod","Comparaison du mod","MOD 比較","Сравнение мода","Mod karşılaştırması","模组比较"],"Include unchanged imports":["Unveränderte Importe einbeziehen","Incluir importaciones sin cambios","Inclure les imports inchangés","変更のない取込行も含める","Включить неизменённые строки импорта","Değişmeyen aktarımları dahil et","包含导入后未改动的文本"],"Copy text":["Text kopieren","Copiar texto","Copier le texte","テキストをコピー","Копировать текст","Metni kopyala","复制文本"],"Save as TXT":["Als TXT speichern","Guardar como TXT","Enregistrer en TXT","TXT で保存","Сохранить TXT","TXT olarak kaydet","保存为 TXT"],"Continue":["Weiter","Continuar","Continuer","続行","Продолжить","Devam","继续"],"All languages":["Alle Sprachen","Todos los idiomas","Toutes les langues","全言語","Все языки","Tüm diller","所有语言"],"Mod":["Mod","Mod","Mod","MOD","Мод","Mod","模组"],"Translation language":["Zielsprache","Idioma de destino","Langue cible","翻訳先言語","Язык перевода","Hedef dil","目标语言"],"Search text, folders or string ID…":["Text, Ordner oder ID suchen…","Buscar texto, carpeta o ID…","Chercher texte, dossier ou ID…","本文・フォルダー・ID を検索…","Поиск по тексту, папке или ID…","Metin, klasör veya kimlik ara…","搜索文本、文件夹或 ID…"],"Change search scope":["Suchbereich ändern","Cambiar ámbito","Changer la portée","検索範囲の変更","Область поиска","Arama kapsamını değiştir","更改搜索范围"],"Drag to resize · Double-click to reset":["Ziehen zum Anpassen · Doppelklick zum Zurücksetzen","Arrastra para ajustar · Doble clic para restablecer","Glissez pour ajuster · Double-clic pour réinitialiser","ドラッグで幅を変更、ダブルクリックでリセット","Перетащите для изменения ширины, дважды нажмите для сброса","Boyut için sürükle, sıfırlamak için çift tıkla","拖动调整宽度，双击重置"],"Enter your translation here. Preserve the game’s formatting tags.":["Übersetzung eingeben. Spiel-Tags beibehalten.","Escribe la traducción sin cambiar las etiquetas.","Saisissez la traduction en conservant les balises.","タグを残して翻訳を入力してください。","Введите перевод, сохранив теги игры.","Oyun etiketlerini koruyarak çeviriyi girin.","输入译文，保留游戏格式标签。"],"Start with a letter. Use Latin letters, digits and underscores.":["Mit Buchstaben beginnen. Lateinische Buchstaben, Ziffern und _ verwenden.","Empieza con una letra. Usa letras latinas, números y _.","Commencez par une lettre. Lettres latines, chiffres et _ uniquement.","英字で始め、英数字と _ のみ使用。","Начните с латинской буквы. Допустимы латиница, цифры и _.","Harfle başlayın. Latin harfleri, rakam ve _ kullanın.","以英文字母开头，仅限英文字母、数字和下划线。"],"Open your Rogue Trader installation to browse dialogue, edit individual lines and build a localisation mod.":["Spielordner öffnen, Dialoge lesen, Texte bearbeiten und eine Sprachmod erstellen.","Abre la carpeta del juego para leer diálogos, editar textos y crear un mod.","Ouvrez le dossier du jeu pour lire les dialogues, modifier les répliques et créer un mod.","ゲームのフォルダーを開き、会話を閲覧・編集して翻訳 MOD を作成できます。","Откройте папку игры, чтобы читать и редактировать диалоги и создавать моды локализации.","Diyalogları okumak, düzenlemek ve dil modu oluşturmak için oyun klasörünü açın.","打开游戏目录，浏览和编辑对话并制作本地化模组。"],"Scriptorium reads only the modding archive and supported language files. Everything stays on this computer.":["Nur das Modding-Archiv und unterstützte Sprachdateien werden lokal gelesen.","Solo se leen el archivo de modding y los idiomas compatibles. Todo queda en tu equipo.","Seuls l’archive de modding et les fichiers de langue compatibles sont lus localement.","MOD 用アーカイブと対応言語ファイルのみを端末内で読み込みます。","Редактор читает только архив для моддинга и поддерживаемые языковые файлы. Все данные остаются на компьютере.","Yalnızca mod arşivi ve desteklenen dil dosyaları yerel olarak okunur.","仅在本机读取模组开发归档和支持的语言文件。"],"picker":["Bei Problemen den Kompatibilitätsmodus verwenden. „Hochladen“ listet alle Dateien lokal auf. Es wird nichts gesendet.","Si falla, usa el selector compatible. «Subir» enumera los archivos locales. No se envía nada.","En cas d’échec, utilisez le sélecteur de compatibilité. « Importer » liste les fichiers locaux sans rien envoyer.","開けない場合は互換モードを使用してください。「アップロード」と表示されてもファイル一覧を取得するだけで、外部には送信しません。","Если папка не открывается, используйте режим совместимости. Браузер может предложить «Загрузить» все файлы. Редактор получит их список без отправки в сеть.","Gerekirse uyumluluk modunu kullanın. “Yükle” tüm dosyaları listeler ama internete hiçbir şey gönderilmez.","若无法打开，请使用兼容模式。浏览器可能提示“上传”全部文件，实际只在本地列出文件，不会联网发送。"],"Choose the installation folder containing Modding and WH40KRT_Data.":["Spielordner mit Modding und WH40KRT_Data wählen.","Elige la carpeta que contiene Modding y WH40KRT_Data.","Choisissez le dossier contenant Modding et WH40KRT_Data.","Modding と WH40KRT_Data があるフォルダーを選択してください。","Выберите папку, в которой находятся Modding и WH40KRT_Data.","Modding ve WH40KRT_Data içeren klasörü seçin.","选择包含 Modding 和 WH40KRT_Data 的安装目录。"],"Choose a mod’s localisation JSON, or reopen a Scriptorium project. Importing JSON merges its lines into the current project. Opening a project replaces the workspace.":["Eine Mod-JSON fügt Texte hinzu. Ein gespeichertes Projekt ersetzt den Arbeitsbereich.","El JSON del mod se combina con el proyecto actual. Abrir un proyecto sustituye el contenido actual.","Le JSON du mod s’ajoute au projet actuel. Ouvrir un projet remplace l’espace de travail.","MOD の JSON は現在のプロジェクトに統合されます。保存済みプロジェクトを開くと作業内容が置き換わります。","JSON локализации добавит строки в текущий проект. Открытие проекта заменит содержимое рабочей области.","Mod JSON dosyası mevcut projeyle birleştirilir. Proje açmak çalışma alanının yerini alır.","导入模组的本地化 JSON 会合并文本。打开已保存的项目会替换当前工作区。"],"The editor compares each language with its installed game text. Unrecognised IDs are kept in Unmapped.":["Vergleich mit der installierten Sprache. Unbekannte IDs stehen unter Unmapped.","Se compara con el idioma instalado. Los ID desconocidos se guardan en Unmapped.","Comparaison avec la langue installée. Les ID inconnus restent dans Unmapped.","インストール済みの各言語と比較します。不明な ID は Unmapped に残ります。","Сравнение с текстом игры на выбранном языке. Неизвестные ID попадут в Unmapped.","Yüklü dil ile karşılaştırılır. Bilinmeyen kimlikler Unmapped altında kalır.","与已安装的对应语言比较。未知 ID 保存在 Unmapped 中。"],"Choose a unique folder name before sharing a mod. Independent mods with the same ID can conflict.":["Eindeutigen Ordnernamen wählen, um ID-Konflikte zu vermeiden.","Usa un nombre de carpeta único para evitar conflictos entre mods.","Choisissez un nom de dossier unique pour éviter les conflits entre mods.","競合を避けるため、固有のフォルダー名を指定してください。","Задайте уникальное имя папки, чтобы избежать конфликтов модов с одинаковым ID.","Çakışmaları önlemek için benzersiz bir klasör adı seçin.","请使用唯一文件夹名，避免模组 ID 冲突。"],"The ZIP includes every edited language. Extract the mod folder into your Owlcat modifications directory and enable it in your mod manager. Never overwrite the game’s original files.":["Das ZIP enthält alle bearbeiteten Sprachen. In den Owlcat-Modordner entpacken und im Modmanager aktivieren. Keine Spieldateien überschreiben.","El ZIP incluye todos los idiomas editados. Extrae el mod en la carpeta de modificaciones de Owlcat y actívalo en el gestor. No sobrescribas originales.","Le ZIP contient toutes les langues modifiées. Décompressez le mod dans le dossier des mods Owlcat et activez-le dans le gestionnaire. Préservez les originaux.","ZIP は編集した全言語を含みます。Owlcat の MOD フォルダーに展開し、管理ツールで有効化してください。元のファイルは上書きしないでください。","ZIP содержит все изменённые языки. Распакуйте папку мода в каталог модификаций Owlcat и включите мод в менеджере. Не заменяйте файлы игры.","ZIP tüm düzenlenen dilleri içerir. Modu Owlcat mod klasörüne çıkarıp yöneticide etkinleştirin. Oyun dosyalarının üzerine yazmayın.","ZIP 包含所有编辑过的语言。解压至 Owlcat 模组目录并在管理器中启用。不要覆盖游戏原文件。"],"Checking for a local index…":["Lokalen Index prüfen…","Buscando índice local…","Recherche de l’index…","索引を確認中…","Проверка индекса…","Dizin denetleniyor…","正在检查索引…"],"Locating the modding archive and language files…":["Spieldateien suchen…","Buscando archivos…","Recherche des fichiers…","ファイルを検索中…","Поиск файлов игры…","Dosyalar aranıyor…","正在查找游戏文件…"],"Preparing the local index…":["Index vorbereiten…","Preparando índice…","Préparation de l’index…","索引を準備中…","Подготовка индекса…","Dizin hazırlanıyor…","正在准备索引…"],"Reading the modding archive":["Modding-Archiv lesen","Leyendo archivo de mods","Lecture de l’archive","アーカイブを読込中","Чтение архива","Arşiv okunuyor","正在读取归档"],"Reading English strings":["Englische Texte lesen","Leyendo textos en inglés","Lecture des textes anglais","英語を読込中","Загрузка английского текста","İngilizce okunuyor","正在读取英文"],"Preparing dialogue links":["Dialoge verknüpfen","Enlazando diálogos","Création des liens","会話を関連付け中","Построение связей","Diyaloglar bağlanıyor","正在关联对话"],"Loading language references":["Sprachdateien laden","Cargando idiomas","Chargement des langues","言語を読込中","Загрузка переводов","Diller yükleniyor","正在加载语言"],"Saving local index…":["Index speichern…","Guardando índice…","Enregistrement de l’index…","索引を保存中…","Сохранение индекса…","Dizin kaydediliyor…","正在保存索引…"],"Opening the local index…":["Index öffnen…","Abriendo índice…","Ouverture de l’index…","索引を開いています…","Открытие индекса…","Dizin açılıyor…","正在打开索引…"],"Selection cancelled.":["Auswahl abgebrochen.","Selección cancelada.","Sélection annulée.","選択を中止しました。","Выбор отменён.","Seçim iptal edildi.","已取消选择。"],"Indexing cancelled.":["Indizierung abgebrochen.","Indexación cancelada.","Indexation annulée.","索引作成を中止しました。","Индексация отменена.","Dizin oluşturma iptal edildi.","已取消索引。"],"Cached index removed. Your project is unchanged.":["Index gelöscht. Projekt unverändert.","Índice borrado. Proyecto intacto.","Index supprimé. Projet inchangé.","索引を削除しました。プロジェクトに変更はありません。","Индекс удалён. Проект не изменён.","Dizin silindi. Proje değişmedi.","索引已删除，项目未变。"],"Draft saved in this browser":["Entwurf lokal gespeichert","Borrador guardado en el navegador","Brouillon enregistré localement","下書きを保存しました","Черновик сохранён в браузере","Taslak tarayıcıya kaydedildi","草稿已保存在浏览器中"],"Saving draft…":["Entwurf speichern…","Guardando borrador…","Enregistrement…","下書きを保存中…","Сохранение…","Taslak kaydediliyor…","正在保存草稿…"],"Local draft restored":["Entwurf wiederhergestellt","Borrador restaurado","Brouillon restauré","下書きを復元しました","Черновик восстановлен","Taslak geri yüklendi","已恢复草稿"],"Project backup created":["Projektkopie erstellt","Copia del proyecto creada","Copie du projet créée","バックアップを作成しました","Копия проекта создана","Proje yedeklendi","已创建项目备份"],"No overrides yet":["Noch keine Änderungen","Sin cambios","Aucune modification","変更なし","Изменений нет","Değişiklik yok","暂无改动"],"No matching strings. Try a different language, folder or search.":["Keine Treffer. Sprache, Ordner oder Suche ändern.","Sin resultados. Cambia de idioma, carpeta o búsqueda.","Aucun résultat. Changez de langue, de dossier ou de recherche.","該当なし。言語、フォルダー、検索条件を変更してください。","Нет совпадений. Смените язык, папку или запрос.","Eşleşme yok. Dili, klasörü veya aramayı değiştirin.","无匹配文本，请更换语言、文件夹或搜索条件。"],"Edit any line to see your changes here.":["Hier erscheinen bearbeitete Texte.","Aquí aparecerán tus cambios.","Vos modifications apparaîtront ici.","変更した行がここに表示されます。","Здесь появятся изменённые строки.","Düzenlenen satırlar burada görünür.","编辑过的文本将在此显示。"],"Open a mod’s localisation JSON to see its lines here.":["Mod-JSON öffnen, um Texte zu sehen.","Abre el JSON del mod para ver sus textos.","Ouvrez le JSON du mod pour voir ses textes.","MOD の JSON を開くと行が表示されます。","Откройте JSON мода для просмотра строк.","Metinler için mod JSON dosyasını açın.","打开模组 JSON 查看文本。"],"No matches. Try another folder or clear your search.":["Keine Treffer. Ordner wechseln oder Suche löschen.","Sin resultados. Cambia de carpeta o borra la búsqueda.","Aucun résultat. Changez de dossier ou effacez la recherche.","該当なし。別のフォルダーを選ぶか検索を解除してください。","Ничего не найдено. Смените папку или очистите поиск.","Eşleşme yok. Klasörü değiştirin veya aramayı temizleyin.","没有结果，请切换文件夹或清空搜索。"],"0 matches":["0 Treffer","0 resultados","0 résultat","0 件","Нет совпадений","0 sonuç","0 条结果"],"Start":["Anfang","Inicio","Début","開始","Начало","Başlangıç","起点"],"Player choice":["Spielerantwort","Respuesta del jugador","Choix du joueur","プレイヤーの選択","Ответ игрока","Oyuncu seçimi","玩家选项"],"Entry point":["Einstieg","Inicio","Point d’entrée","開始地点","Точка входа","Giriş noktası","入口"],"Conditional":["Bedingt","Condicional","Conditionnel","条件付き","С условием","Koşullu","有条件"],"characters":["Zeichen","caracteres","caractères","文字","симв.","karakter","字符"],"English edited":["Englisch bearbeitet","Inglés modificado","Anglais modifié","英語を編集済み","Английский изменён","İngilizce düzenlendi","英文已编辑"],"English unchanged":["Englisch unverändert","Inglés sin cambios","Anglais inchangé","英語に変更なし","Английский без изменений","İngilizce değişmedi","英文未改动"],"Read only · switch to Game tags preview to edit":["Schreibgeschützt · Spiel-Tags zum Bearbeiten anzeigen","Solo lectura · muestra las etiquetas para editar","Lecture seule · affichez les balises pour modifier","閲覧専用・編集するにはゲームタグ表示に切り替えてください","Только чтение · для правки включите теги игры","Salt okunur · düzenlemek için oyun etiketlerini gösterin","只读，切换到游戏标签视图后可编辑"],"Game original":["Spieltext","Texto del juego","Texte du jeu","ゲーム原文","Текст игры","Oyun metni","游戏原文"],"No installed translation for this line. Any supplied text is an override.":["Keine Übersetzung installiert. Jede Eingabe gilt als Änderung.","Sin traducción instalada. El texto introducido cuenta como cambio.","Traduction absente. Tout texte saisi compte comme modification.","翻訳がないため入力内容は変更扱いになります。","Нет перевода. Любой введённый текст считается правкой.","Çeviri yok. Girilen metin değişiklik sayılır.","无已安装译文，输入的文本将计为改动。"],"No English original found.":["Kein englisches Original.","Sin original en inglés.","Original anglais introuvable.","英語原文なし。","Нет английского оригинала.","İngilizce kaynak yok.","没有英文原文。"],"More links…":["Mehr Verknüpfungen…","Más enlaces…","Plus de liens…","さらに表示…","Ещё связи…","Diğer bağlantılar…","更多分支…"],"No next lines":["Keine Folgezeilen","Sin líneas siguientes","Aucune suite","次の行なし","Нет следующих реплик","Sonraki satır yok","没有后续对话"],"No previous lines":["Keine vorherigen Zeilen","Sin líneas anteriores","Aucune réplique précédente","前の行なし","Нет предыдущих реплик","Önceki satır yok","没有前置对话"],"Empty":["Leer","Vacío","Vide","空","Пусто","Boş","空"],"No installed reference":["Keine Referenz","Sin referencia","Référence absente","参照なし","Нет оригинала","Kaynak yok","无参考文本"],"String ID copied":["Text-ID kopiert","ID copiado","ID copié","ID をコピーしました","ID скопирован","Kimlik kopyalandı","ID 已复制"],"Press Ctrl+C to copy the selected ID":["ID mit Ctrl+C kopieren","Pulsa Ctrl+C para copiar el ID","Ctrl+C pour copier l’ID","Ctrl+C で ID をコピー","Нажмите Ctrl+C для копирования ID","Kimlik için Ctrl+C","按 Ctrl+C 复制 ID"],"Mod details updated":["Mod-Details aktualisiert","Datos del mod actualizados","Détails actualisés","MOD 設定を更新しました","Описание мода обновлено","Mod bilgileri güncellendi","模组信息已更新"],"Choose a file first.":["Zuerst Datei wählen.","Elige un archivo.","Choisissez un fichier.","ファイルを選択してください。","Сначала выберите файл.","Önce dosya seçin.","请先选择文件。"],"Open project":["Projekt öffnen","Abrir proyecto","Ouvrir le projet","プロジェクトを開く","Открыть проект","Proje aç","打开项目"],"New project":["Neues Projekt","Nuevo proyecto","Nouveau projet","新規プロジェクト","Новый проект","Yeni proje","新建项目"],"clearDraft":["Der aktuelle Entwurf und die Mod-Details werden ersetzt. Zuerst eine Kopie speichern.","Se sustituirán el borrador y los datos del mod. Guarda una copia antes.","Le brouillon et les détails seront remplacés. Sauvegardez-les avant de continuer.","下書きと設定が置き換わります。先にバックアップを保存してください。","Черновик и описание мода будут заменены. Сначала сохраните копию.","Taslak ve mod bilgileri değiştirilecek. Önce yedek alın.","将替换草稿和模组信息。请先备份。"],"Replace translation?":["Übersetzung ersetzen?","¿Sustituir traducción?","Remplacer la traduction ?","翻訳を置き換えますか？","Заменить перевод?","Çeviri değiştirilsin mi?","替换译文？"],"Replace your current translation with the edited English text?":["Übersetzung durch bearbeiteten englischen Text ersetzen?","¿Usar el inglés editado en lugar de la traducción?","Remplacer la traduction par le texte anglais modifié ?","翻訳を編集済みの英語で上書きしますか？","Заменить текущий перевод изменённым английским текстом?","Çevirinin yerine düzenlenen İngilizce metin kullanılsın mı?","用编辑后的英文覆盖当前译文？"],"Import an entire localisation?":["Ganze Sprachdatei importieren?","¿Importar el idioma completo?","Importer toute la langue ?","言語全体を取り込みますか？","Импортировать всю локализацию?","Tüm dil dosyası aktarılsın mı?","导入整个语言文件？"],"This file covers most of the game. Original translations load through Game folder. Import will treat all differing lines as mod content.":["Fast vollständige Sprachdatei. Originale über den Spielordner laden. Alle Abweichungen werden als Mod importiert.","El archivo abarca casi todo el juego. Carga originales desde la carpeta del juego. Las diferencias se importarán como mod.","Ce fichier couvre presque tout le jeu. Chargez les originaux via le dossier du jeu. Tous les écarts seront importés comme mod.","ゲームの大半を含みます。原文はゲームフォルダーから読み込みます。差分はすべて MOD として扱います。","Файл содержит почти всю игру. Оригиналы загружаются из папки игры. Все отличия попадут в мод.","Dosya oyunun çoğunu kapsıyor. Özgün metinleri oyun klasöründen yükleyin. Tüm farklar mod sayılacak.","文件覆盖几乎整个游戏。请从游戏目录加载原文。导入将所有差异视为模组改动。"],"Import as mod":["Als Mod importieren","Importar como mod","Importer comme mod","MOD として取込","Импортировать как мод","Mod olarak aktar","作为模组导入"],"Replace overlapping edits?":["Konflikte überschreiben?","¿Reemplazar cambios en conflicto?","Écraser les modifications en conflit ?","競合する変更を上書きしますか？","Заменить конфликтующие правки?","Çakışan düzenlemeler değiştirilsin mi?","覆盖冲突的改动？"],"conflicts":["Diese Änderungen werden nur in folgender Sprache ersetzt","Se sustituirán estos cambios solo en","Modifications remplacées uniquement pour","この言語のみ変更を上書きします","Будут заменены правки только для языка","Yalnız bu dildeki değişiklikler değiştirilecek","仅覆盖此语言的冲突行"],"Merge file":["Zusammenführen","Combinar","Fusionner","統合","Объединить","Birleştir","合并"],"Opened":["Geöffnet","Abierto","Ouvert","開きました","Открыт","Açıldı","已打开"],"unchanged":["unverändert","sin cambios","inchangés","変更なし","без изменений","değişmedi","未改动"],"unmapped":["nicht zugeordnet","sin asignar","sans correspondance","未対応","без привязки","eşleşmedi","未映射"],"Literal tabs or line breaks preserved":["Tabulatoren und Umbrüche erhalten","Tabulaciones y saltos conservados","Tabulations et retours conservés","タブと改行を保持","Табуляция и переносы сохранены","Sekmeler ve satır sonları korundu","保留制表符和换行"],"Project detected. The saved language settings will be used.":["Projekt erkannt. Gespeicherte Sprache wird verwendet.","Proyecto detectado. Se usará el idioma guardado.","Projet détecté. La langue enregistrée sera utilisée.","保存済みプロジェクトの言語を使用します。","Найден проект. Будут использованы его настройки языка.","Proje bulundu. Kayıtlı dil kullanılacak.","检测到项目，将使用保存的语言设置。"],"No changes yet. Edit or import at least one line.":["Mindestens eine Zeile bearbeiten oder importieren.","Edita o importa al menos una línea.","Modifiez ou importez une réplique.","行を編集または取り込んでください。","Измените или импортируйте хотя бы одну строку.","Bir satır düzenleyin veya içe aktarın.","请至少编辑或导入一行。"],"The mod uses a generic ID. Give it a unique name before sharing.":["Standard-ID vor Veröffentlichung ändern.","Cambia el ID genérico antes de publicar.","Remplacez l’ID par défaut avant publication.","公開前に既定の ID を変更してください。","Замените стандартный ID перед публикацией.","Paylaşmadan önce varsayılan kimliği değiştirin.","发布前请更换默认 ID。"],"Inspect first warning":["Erste Warnung prüfen","Ver primer aviso","Voir le premier avertissement","最初の警告を確認","К первому предупреждению","İlk uyarıyı incele","查看首条警告"],"Some lines have no original translation for comparison.":["Übersetzungen fehlen teilweise.","Faltan traducciones de referencia.","Certaines traductions manquent.","比較用の翻訳が一部ありません。","Для части строк нет перевода для сравнения.","Bazı çevirilerin kaynağı yok.","部分行没有可对比的译文。"],"unmapped IDs will be included.":["nicht zugeordnete IDs enthalten.","ID sin asignar incluidos.","ID sans correspondance inclus.","件の未対応 ID を含みます。","ID без привязки будут включены.","eşleşmeyen kimlik dahil.","个未映射 ID 将被包含。"],"lines have tag or blank-text warnings. Review before publishing.":["Zeilen mit Tag- oder Leertextwarnungen prüfen.","líneas con avisos de etiquetas o texto vacío. Revísalas.","lignes à vérifier (balises ou texte vide).","行でタグまたは空欄を確認してください。","строк с проблемными тегами или пустым текстом. Проверьте их.","satırda etiket veya boş metin uyarısı var.","行有标签或空白警告，请检查。"],"Check braces or a malformed {mf|…|…} tag.":["Klammern und mf-Tag prüfen.","Revisa llaves y etiqueta mf.","Vérifiez les accolades et la balise mf.","波括弧と mf タグを確認してください。","Проверьте скобки и тег mf.","Parantezleri ve mf etiketini denetleyin.","检查大括号和 mf 标签。"],"Formatting or placeholder tags differ from the original.":["Formatierung oder Platzhalter abweichend.","Formato o marcadores distintos del original.","Balises ou paramètres différents de l’original.","書式や変数のタグが原文と異なります。","Теги форматирования или подстановки отличаются.","Biçim veya yer tutucu etiketleri farklı.","格式或占位标签与原文不同。"],"A gender tag was removed.":["Geschlechts-Tag entfernt.","Se eliminó una etiqueta de género.","Balise de genre supprimée.","性別タグが削除されました。","Удалён тег рода.","Cinsiyet etiketi kaldırıldı.","已删除性别标签。"],"This change clears the line.":["Zeile wird geleert.","El texto quedará vacío.","La ligne sera vide.","行が空になります。","Строка станет пустой.","Satır boş kalacak.","此行将清空。"],"Unmapped ID. No English source exists in this archive. Check the game version before exporting.":["ID ohne englische Quelle. Spielversion prüfen.","ID sin original inglés. Revisa la versión del juego.","ID sans source anglaise. Vérifiez la version du jeu.","対応する英語原文なし。ゲームの版を確認してください。","Нет английского оригинала для ID. Проверьте версию игры.","Kimliğin İngilizce kaynağı yok. Oyun sürümünü kontrol edin.","此 ID 无英文原文。请检查游戏版本。"],"Shared string":["Gemeinsamer Text","Texto compartido","Texte partagé","共有テキスト","Общая строка","Ortak metin","共享文本"],"dialogue records use this ID. An edit changes all of them.":["Dialogeinträge ändern sich gemeinsam.","entradas se modificarán a la vez.","répliques seront modifiées ensemble.","件すべてに変更が反映されます。","записей изменятся одновременно.","kayıt birlikte değişecek.","条记录会同时更改。"],"No matching lines. Edit a string or import a mod.":["Keine Treffer. Text bearbeiten oder Mod importieren.","Sin resultados. Edita o importa un mod.","Aucun résultat. Modifiez un texte ou importez un mod.","該当なし。編集または MOD の取込が必要です。","Нет строк. Измените текст или импортируйте мод.","Sonuç yok. Metni düzenleyin veya mod aktarın.","没有结果，请编辑文本或导入模组。"],"lines · Copy and TXT include all pages":["Zeilen · Kopie und TXT enthalten alle Seiten","líneas · Copiar y TXT incluyen todas las páginas","lignes · Copie et TXT incluent toutes les pages","行・コピーと TXT は全ページ対象","строк · Копирование и TXT охватывают все страницы","satır · Kopyalama ve TXT tüm sayfaları içerir","行 · 复制和 TXT 包含所有页面"],"Comparison copied.":["Vergleich kopiert.","Comparación copiada.","Comparaison copiée.","比較をコピーしました。","Сравнение скопировано.","Karşılaştırma kopyalandı.","已复制对比结果。"],"Clipboard unavailable. Save as TXT to get all lines.":["Zwischenablage nicht verfügbar. Als TXT speichern.","Portapapeles no disponible. Guarda como TXT.","Presse-papiers indisponible. Enregistrez en TXT.","コピーできません。TXT で保存してください。","Буфер обмена недоступен. Сохраните TXT.","Pano kullanılamıyor. TXT kaydedin.","剪贴板不可用，请保存为 TXT。"],"Legacy import · language unknown":["Alter Import · Sprache unbekannt","Importación antigua · idioma desconocido","Ancien import · langue inconnue","旧形式・言語不明","Старый импорт · язык неизвестен","Eski aktarım · dil bilinmiyor","旧版导入 · 语言未知"],"[Original language unavailable]":["[Originalsprache fehlt]","[Sin idioma original]","[Langue source absente]","[原文の言語なし]","[Исходный язык неизвестен]","[Kaynak dil yok]","[原语言不可用]"],"[Reimport the JSON to compare this line]":["[JSON erneut importieren]","[Vuelve a importar el JSON]","[Réimportez le JSON]","[JSON を再取込]","[Импортируйте JSON повторно]","[JSON dosyasını yeniden aktarın]","[请重新导入 JSON]"],"badArchive":["Modding-Archiv ungültig. Installation prüfen.","Archivo de mods inválido. Revisa la instalación.","Archive de modding invalide. Vérifiez l’installation.","アーカイブが無効です。インストールを確認してください。","Некорректный архив. Проверьте установку игры.","Geçersiz arşiv. Kurulumu kontrol edin.","归档无效，请检查游戏安装。"],"badLoc":["Ungültige Owlcat-Sprachdatei","Archivo de idioma de Owlcat no válido","Fichier de langue Owlcat incorrect","Owlcat 言語ファイルが無効です","Некорректный файл локализации Owlcat","Geçersiz Owlcat dil dosyası","Owlcat 语言文件无效"],"badProject":["Ungültiges Projekt oder ungültige Importdaten.","Proyecto o datos de importación inválidos.","Projet ou données importées invalides.","プロジェクトまたは取込データが無効です。","Ошибка в проекте или данных импорта.","Geçersiz proje veya içe aktarma verisi.","项目或导入数据无效。"],"Invalid language":["Ungültige Sprache","Idioma no válido","Langue incorrecte","無効な言語","Неверный язык","Geçersiz dil","语言无效"],"Use a valid mod name, folder ID and numeric version.":["Gültigen Modnamen, Ordner-ID und numerische Version angeben.","Indica nombre, ID de carpeta y versión numérica válidos.","Entrez un nom, un ID de dossier et une version numérique valides.","有効な MOD 名、フォルダー ID、数値のバージョンを入力してください。","Проверьте название, ID папки и числовую версию мода.","Geçerli ad, klasör kimliği ve sayısal sürüm girin.","请输入有效的模组名、目录 ID 和数字版本号。"],"Missing mod field":["Fehlendes Mod-Feld","Falta el campo","Champ manquant","必須項目なし","Отсутствует поле","Eksik alan","缺少字段"],"This file has no strings.":["Datei enthält keine Texte.","El archivo no contiene textos.","Le fichier ne contient aucun texte.","ファイルにテキストがありません。","В файле нет строк.","Dosyada metin yok.","文件无文本。"],"No strings in this folder for the current filter":["Keine Texte für diesen Filter","No hay textos con este filtro","Aucun texte pour ce filtre","この条件に該当する行なし","В папке нет строк по этому фильтру","Filtreye uygun satır yok","当前筛选条件下此文件夹无文本"],"Missing":["Fehlt","Falta","Fichier manquant","見つかりません","Не найдено","Eksik","缺少"],"badIndex":["Indexfehler. Spielordner erneut wählen.","Error de índice. Vuelve a elegir la carpeta.","Erreur d’index. Resélectionnez le dossier du jeu.","索引エラー。ゲームフォルダーを再選択してください。","Ошибка индекса. Повторно выберите папку игры.","Dizin hatası. Oyun klasörünü yeniden seçin.","索引错误，请重新选择游戏目录。"],"No readable English strings in this installation.":["Keine lesbaren englischen Texte.","No se encontraron textos en inglés legibles.","Aucun texte anglais lisible.","英語原文を読み込めません。","Не удалось прочитать английский текст.","İngilizce metin okunamadı.","无法读取英文文本。"],"cacheError":["Browserspeicher nicht verfügbar. Projekt als Datei sichern.","Almacenamiento no disponible. Guarda el proyecto en un archivo.","Stockage indisponible. Enregistrez le projet dans un fichier.","ブラウザーに保存できません。ファイルに保存してください。","Хранилище недоступно. Сохраните проект в файл.","Tarayıcı depolaması yok. Projeyi dosyaya kaydedin.","浏览器存储不可用，请将项目保存为文件。"],"Index available for this session. Browser storage could not save a copy.":["Index nur für diese Sitzung verfügbar.","Índice disponible solo en esta sesión.","Index disponible pour cette session seulement.","索引は今回のみ使用できます。","Индекс доступен только в этом сеансе.","Dizin yalnız bu oturumda kullanılabilir.","索引仅在当前会话中有效。"],"languages":["Sprachen","idiomas","langues","言語","яз.","dil","种语言"],"matched paths":["zugeordnete Pfade","rutas encontradas","chemins associés","件のパスが一致","совпадений путей","eşleşen yol","条路径匹配"],"unmatched paths":["ohne Zuordnung","rutas sin asignar","chemins non associés","件のパスが不一致","путей не найдено","eşleşmeyen yol","条路径未匹配"],"unreadable blueprints. Check archive and game versions.":["unlesbare Blueprints. Versionen prüfen.","blueprints ilegibles. Comprueba las versiones.","blueprints illisibles. Vérifiez les versions.","件のデータが読めません。バージョンを確認してください。","записей не прочитано. Проверьте версии игры и архива.","okunamayan kayıt. Sürümleri kontrol edin.","条数据无法读取，请检查版本。"],"Possible repeated word":["Mögliche Wortwiederholung","Posible palabra repetida","Répétition possible","単語の重複の可能性","Возможный повтор слова","Olası sözcük tekrarı","可能重复的词"],"verb":["Verb prüfen nach","Revisa el verbo tras","Vérifiez le verbe après","後続の動詞を確認","Проверьте глагол после","Ardından gelen fiili kontrol edin","检查以下代词后的动词"],"Did you mean “have” after the modal verb?":["Nach dem Modalverb „have“ verwenden?","¿Querías decir «have» tras el modal?","Vouliez-vous écrire « have » après le modal ?","助動詞の後は have ですか？","Возможно, после модального глагола нужно have?","Kip fiilinden sonra “have” mi demek istediniz?","情态动词后是否应为 have？"],"Check for two consecutive articles.":["Zwei Artikel hintereinander prüfen.","Revisa los dos artículos seguidos.","Vérifiez les deux articles consécutifs.","冠詞の重複を確認してください。","Проверьте два артикля подряд.","Art arda iki tanımlık var.","检查连续出现的两个冠词。"],"Check the space before punctuation.":["Leerzeichen vor Satzzeichen prüfen.","Revisa el espacio antes del signo.","Vérifiez l’espace avant la ponctuation.","句読点前の空白を確認してください。","Проверьте пробел перед знаком препинания.","Noktalama öncesi boşluğu kontrol edin.","检查标点前的空格。"],"Localisation Mod":["Sprachmod","Mod de traducción","Mod de localisation","翻訳 MOD","Мод локализации","Dil modu","本地化模组"],"Custom localisation for Rogue Trader.":["Eigene Texte für Rogue Trader.","Traducción personalizada de Rogue Trader.","Textes personnalisés pour Rogue Trader.","Rogue Trader のカスタム翻訳。","Пользовательская локализация Rogue Trader.","Rogue Trader özel çevirisi.","Rogue Trader 自定义本地化。"],"Cue":["Dialogzeile","Intervención","Réplique","台詞","Реплика","Replik","台词"],"Answer":["Antwort","Respuesta","Réponse","返答","Ответ","Yanıt","回答"],"Bark":["Zwischenruf","Exclamación","Exclamation","掛け声","Возглас","Ünlem","短句"],"Epilogue":["Epilog","Epílogo","Épilogue","エピローグ","Эпилог","Son söz","尾声"],"String":["Text","Texto","Texte","テキスト","Строка","Metin","文本"],"Unmapped":["Nicht zugeordnet","Sin asignar","Sans correspondance","未対応","Без привязки","Eşleşmeyen","未映射"],"Resize":["Breite ändern","Ajustar ancho","Ajuster la largeur","幅の変更","Изменить ширину","Genişliği ayarla","调整宽度"],"Close":["Schließen","Cerrar","Fermer","閉じる","Закрыть","Kapat","关闭"],"Page":["Seite","Página","Page","ページ","Страница","Sayfa","页"],"Search":["Suche","Buscar","Rechercher","検索","Поиск","Ara","搜索"],"Help":["Hilfe","Ayuda","Aide","ヘルプ","Справка","Yardım","帮助"],"Localised text":["Übersetzung","Traducción","Traduction","訳文","Перевод","Çeviri","译文"],"Edit English text":["Englischen Text bearbeiten","Editar inglés","Modifier le texte anglais","英語の編集","Изменить английский текст","İngilizceyi düzenle","编辑英文"],"lines":["Zeilen","líneas","lignes","行","стр.","satır","行"],"If direct access fails, use the compatibility picker. Your browser may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.":["Bei Problemen den Kompatibilitätsmodus verwenden. „Hochladen“ listet alle Dateien lokal auf. Es wird nichts gesendet.","Si falla, usa el selector compatible. «Subir» enumera los archivos locales. No se envía nada.","En cas d’échec, utilisez le sélecteur de compatibilité. « Importer » liste les fichiers locaux sans rien envoyer.","開けない場合は互換モードを使用してください。「アップロード」と表示されてもファイル一覧を取得するだけで、外部には送信しません。","Если папка не открывается, используйте режим совместимости. Браузер может предложить «Загрузить» все файлы. Редактор получит их список без отправки в сеть.","Gerekirse uyumluluk modunu kullanın. “Yükle” tüm dosyaları listeler ama internete hiçbir şey gönderilmez.","若无法打开，请使用兼容模式。浏览器可能提示“上传”全部文件，实际只在本地列出文件，不会联网发送。"],"This browser uses the compatibility picker. It may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.":["Bei Problemen den Kompatibilitätsmodus verwenden. „Hochladen“ listet alle Dateien lokal auf. Es wird nichts gesendet.","Si falla, usa el selector compatible. «Subir» enumera los archivos locales. No se envía nada.","En cas d’échec, utilisez le sélecteur de compatibilité. « Importer » liste les fichiers locaux sans rien envoyer.","開けない場合は互換モードを使用してください。「アップロード」と表示されてもファイル一覧を取得するだけで、外部には送信しません。","Если папка не открывается, используйте режим совместимости. Браузер может предложить «Загрузить» все файлы. Редактор получит их список без отправки в сеть.","Gerekirse uyumluluk modunu kullanın. “Yükle” tüm dosyaları listeler ama internete hiçbir şey gönderilmez.","若无法打开，请使用兼容模式。浏览器可能提示“上传”全部文件，实际只在本地列出文件，不会联网发送。"],"Guide and shortcuts":["Hilfe","Ayuda","Aide","ヘルプ","Справка","Yardım","帮助"],"Search archive":["Suche","Buscar","Rechercher","検索","Поиск","Ara","搜索"],"Comparison language":["Zielsprache","Idioma de destino","Langue cible","翻訳先言語","Язык перевода","Hedef dil","目标语言"],"Resize translation":["Übersetzung","Traducción","Traduction","訳文","Перевод","Çeviri","译文"],"String display and translation":["Textansicht","Vista del texto","Affichage du texte","表示形式","Отображение текста","Metin görünümü","文本显示方式"],"Close comparison":["Schließen","Cerrar","Fermer","閉じる","Закрыть","Kapat","关闭"],"Previous visited line":["Zurück","Atrás","Retour","戻る","Назад","Geri","返回"],"Next visited line":["Vorwärts","Adelante","Avancer","進む","Вперёд","İleri","前进"],"Previous page":["Zurück","Anterior","Précédent","前へ","Назад","Önceki","上一步"],"Next page":["Weiter","Siguiente","Suivant","次へ","Далее","İleri","下一步"],"Resize original and edited text":["Breite ändern","Ajustar ancho","Ajuster la largeur","幅の変更","Изменить ширину","Genişliği ayarla","调整宽度"],"Resize folders":["Breite ändern","Ajustar ancho","Ajuster la largeur","幅の変更","Изменить ширину","Genişliği ayarla","调整宽度"],"Resize string list":["Breite ändern","Ajustar ancho","Ajuster la largeur","幅の変更","Изменить ширину","Genişliği ayarla","调整宽度"],"The modding archive is incomplete or invalid.":["Modding-Archiv ungültig. Installation prüfen.","Archivo de mods inválido. Revisa la instalación.","Archive de modding invalide. Vérifiez l’installation.","アーカイブが無効です。インストールを確認してください。","Некорректный архив. Проверьте установку игры.","Geçersiz arşiv. Kurulumu kontrol edin.","归档无效，请检查游戏安装。"],"Invalid TAR record. Check the game installation.":["Modding-Archiv ungültig. Installation prüfen.","Archivo de mods inválido. Revisa la instalación.","Archive de modding invalide. Vérifiez l’installation.","アーカイブが無効です。インストールを確認してください。","Некорректный архив. Проверьте установку игры.","Geçersiz arşiv. Kurulumu kontrol edin.","归档无效，请检查游戏安装。"],"Archive does not match the game strings. Check the installation folder.":["Modding-Archiv ungültig. Installation prüfen.","Archivo de mods inválido. Revisa la instalación.","Archive de modding invalide. Vérifiez l’installation.","アーカイブが無効です。インストールを確認してください。","Некорректный архив. Проверьте установку игры.","Geçersiz arşiv. Kurulumu kontrol edin.","归档无效，请检查游戏安装。"],"Inconsistent language index. Select the game folder again.":["Indexfehler. Spielordner erneut wählen.","Error de índice. Vuelve a elegir la carpeta.","Erreur d’index. Resélectionnez le dossier du jeu.","索引エラー。ゲームフォルダーを再選択してください。","Ошибка индекса. Повторно выберите папку игры.","Dizin hatası. Oyun klasörünü yeniden seçin.","索引错误，请重新选择游戏目录。"],"Indexing failed. Reopen this file in a current desktop browser.":["Indexfehler. Spielordner erneut wählen.","Error de índice. Vuelve a elegir la carpeta.","Erreur d’index. Resélectionnez le dossier du jeu.","索引エラー。ゲームフォルダーを再選択してください。","Ошибка индекса. Повторно выберите папку игры.","Dizin hatası. Oyun klasörünü yeniden seçin.","索引错误，请重新选择游戏目录。"],"Invalid localisation file":["Ungültige Owlcat-Sprachdatei","Archivo de idioma de Owlcat no válido","Fichier de langue Owlcat incorrect","Owlcat 言語ファイルが無効です","Некорректный файл локализации Owlcat","Geçersiz Owlcat dil dosyası","Owlcat 语言文件无效"],"Expected Owlcat JSON with a strings object.":["Ungültige Owlcat-Sprachdatei","Archivo de idioma de Owlcat no válido","Fichier de langue Owlcat incorrect","Owlcat 言語ファイルが無効です","Некорректный файл локализации Owlcat","Geçersiz Owlcat dil dosyası","Owlcat 语言文件无效"],"Invalid localisation entry":["Ungültige Owlcat-Sprachdatei","Archivo de idioma de Owlcat no válido","Fichier de langue Owlcat incorrect","Owlcat 言語ファイルが無効です","Некорректный файл локализации Owlcat","Geçersiz Owlcat dil dosyası","Owlcat 语言文件无效"],"Invalid imported ID.":["Ungültiges Projekt oder ungültige Importdaten.","Proyecto o datos de importación inválidos.","Projet ou données importées invalides.","プロジェクトまたは取込データが無効です。","Ошибка в проекте или данных импорта.","Geçersiz proje veya içe aktarma verisi.","项目或导入数据无效。"],"Invalid import languages.":["Ungültiges Projekt oder ungültige Importdaten.","Proyecto o datos de importación inválidos.","Projet ou données importées invalides.","プロジェクトまたは取込データが無効です。","Ошибка в проекте или данных импорта.","Geçersiz proje veya içe aktarma verisi.","项目或导入数据无效。"],"This is not a Scriptorium project.":["Ungültiges Projekt oder ungültige Importdaten.","Proyecto o datos de importación inválidos.","Projet ou données importées invalides.","プロジェクトまたは取込データが無効です。","Ошибка в проекте или данных импорта.","Geçersiz proje veya içe aktarma verisi.","项目或导入数据无效。"],"Cache locked":["Browserspeicher nicht verfügbar. Projekt als Datei sichern.","Almacenamiento no disponible. Guarda el proyecto en un archivo.","Stockage indisponible. Enregistrez le projet dans un fichier.","ブラウザーに保存できません。ファイルに保存してください。","Хранилище недоступно. Сохраните проект в файл.","Tarayıcı depolaması yok. Projeyi dosyaya kaydedin.","浏览器存储不可用，请将项目保存为文件。"],"Browser storage unavailable · Save project to keep your work":["Browserspeicher nicht verfügbar. Projekt als Datei sichern.","Almacenamiento no disponible. Guarda el proyecto en un archivo.","Stockage indisponible. Enregistrez le projet dans un fichier.","ブラウザーに保存できません。ファイルに保存してください。","Хранилище недоступно. Сохраните проект в файл.","Tarayıcı depolaması yok. Projeyi dosyaya kaydedin.","浏览器存储不可用，请将项目保存为文件。"],"No draft restored · use Save project for backups":["Browserspeicher nicht verfügbar. Projekt als Datei sichern.","Almacenamiento no disponible. Guarda el proyecto en un archivo.","Stockage indisponible. Enregistrez le projet dans un fichier.","ブラウザーに保存できません。ファイルに保存してください。","Хранилище недоступно. Сохраните проект в файл.","Tarayıcı depolaması yok. Projeyi dosyaya kaydedin.","浏览器存储不可用，请将项目保存为文件。"],"Unsupported language":["Ungültige Sprache","Idioma no válido","Langue incorrecte","無効な言語","Неверный язык","Geçersiz dil","语言无效"],"There are no edits to export.":["Mindestens eine Zeile bearbeiten oder importieren.","Edita o importa al menos una línea.","Modifiez ou importez une réplique.","行を編集または取り込んでください。","Измените или импортируйте хотя бы одну строку.","Bir satır düzenleyin veya içe aktarın.","请至少编辑或导入一行。"],"Your current draft will be replaced. Save a project backup first if you need it.":["Der aktuelle Entwurf und die Mod-Details werden ersetzt. Zuerst eine Kopie speichern.","Se sustituirán el borrador y los datos del mod. Guarda una copia antes.","Le brouillon et les détails seront remplacés. Sauvegardez-les avant de continuer.","下書きと設定が置き換わります。先にバックアップを保存してください。","Черновик и описание мода будут заменены. Сначала сохраните копию.","Taslak ve mod bilgileri değiştirilecek. Önce yedek alın.","将替换草稿和模组信息。请先备份。"],"The current draft and mod details will be cleared. Save a backup first to keep them.":["Der aktuelle Entwurf und die Mod-Details werden ersetzt. Zuerst eine Kopie speichern.","Se sustituirán el borrador y los datos del mod. Guarda una copia antes.","Le brouillon et les détails seront remplacés. Sauvegardez-les avant de continuer.","下書きと設定が置き換わります。先にバックアップを保存してください。","Черновик и описание мода будут заменены. Сначала сохраните копию.","Taslak ve mod bilgileri değiştirilecek. Önce yedek alın.","将替换草稿和模组信息。请先备份。"],"imported":["Importiert","Importado","Importé","取込済み","Импорт","İçe aktarılan","已导入"],"strings":["Texte","Textos","Textes","テキスト","Строки","Metinler","文本"],"Narration":["Erzählung","Narración","Narration","地の文","Повествование","Anlatım","旁白"],"Load the game":["Spielordner","Carpeta del juego","Dossier du jeu","ゲームフォルダー","Папка игры","Oyun klasörü","游戏目录"],"Select the installation folder here to rebuild the local index after a game update. You can also clear the cached index here.":["Nach einem Update den Spielordner erneut einlesen. Hier lässt sich auch der lokale Index löschen.","Tras actualizar el juego, vuelve a indexar la carpeta. Aquí también puedes borrar el índice.","Après une mise à jour, réindexez le dossier du jeu. Vous pouvez aussi effacer l’index ici.","更新後はゲームフォルダーを再選択して索引を作り直します。索引の削除もできます。","После обновления игры заново выберите папку для индексации. Здесь же можно удалить индекс.","Güncellemeden sonra oyun klasörünü yeniden dizinleyin. Dizini buradan silebilirsiniz.","更新游戏后重新选择目录建立索引，也可以在这里清除索引。"],"Open an existing mod":["Importieren / Öffnen","Importar / Abrir","Importer / Ouvrir","取込・開く","Импорт / Открыть","İçe aktar / Aç","导入 / 打开"],"Choose a localisation JSON and check its language, or open a saved project. To start from scratch, simply edit a game line.":["Eine Mod-JSON mit gewählter Sprache einlesen oder ein Projekt öffnen. Für eine neue Mod direkt Texte bearbeiten.","Elige un JSON y comprueba su idioma o abre un proyecto. Para crear un mod, edita una línea.","Ouvrez un JSON en vérifiant sa langue ou reprenez un projet. Pour commencer, modifiez une réplique.","JSON の言語を確認して取り込むか、保存したプロジェクトを開きます。新規の場合はそのまま編集できます。","Укажите язык файла JSON или откройте проект. Чтобы создать мод с нуля, начните редактировать реплику.","JSON dilini kontrol edip içe aktarın veya bir proje açın. Yeni mod için bir satırı düzenleyin.","选择 JSON 并确认语言，或打开已有项目。新建模组可直接编辑文本。"],"Choose a collection":["Archiv","Archivo","Archives","アーカイブ","Архив","Arşiv","档案"],"Archive shows all strings. Imported includes unchanged lines from a mod. Edited shows changes in any language.":["Das Archiv enthält alle Texte. Importiert zeigt auch unveränderte Texte, Bearbeitet alle Änderungen in jeder Sprache.","El archivo contiene todos los textos. Importado incluye los que no han cambiado. Editado reúne los cambios de todos los idiomas.","Les archives contiennent tous les textes. Les imports incluent les textes inchangés. Les modifications couvrent toutes les langues.","全テキスト、変更のない行を含む取込済みテキスト、全言語の編集済みテキストを切り替えます。","В архиве все строки. Импорт включает и неизменённые строки. Во вкладке изменений собраны правки на всех языках.","Arşiv tüm metinleri, içe aktarılanlar değişmeyenleri de, düzenlenenler her dildeki değişiklikleri gösterir.","档案包含全部文本，导入列表包括未改动的行，编辑列表汇总所有语言的改动。"],"Browse folders":["Ordner","Carpetas","Dossiers","フォルダー","Папки","Klasörler","文件夹"],"Expand a folder to narrow the list. Use the shortcuts below the tree to jump to dialogues or epilogues.":["Ordner öffnen, um die Liste einzugrenzen. Unten direkt zu Dialogen und Epilogen springen.","Abre una carpeta para filtrar. Abajo hay accesos a diálogos y epílogos.","Ouvrez un dossier pour filtrer. En bas, accédez aux dialogues ou aux épilogues.","フォルダーで絞り込みます。下のボタンで会話やエピローグに移動できます。","Раскройте папку, чтобы сузить список. Кнопки внизу ведут к диалогам и эпилогам.","Listeyi klasörle daraltın. Alttan diyaloglara veya son sözlere geçin.","展开文件夹筛选列表。下方按钮可直达对话和尾声。"],"Find a passage":["Suche","Buscar","Rechercher","検索","Поиск","Ara","搜索"],"Type a phrase, path or string ID. Switch between all folders and the current folder using the button beside the search field.":["Nach Text, Pfad, Sprecher-ID oder GUID suchen. Rechts zwischen allen Ordnern und diesem Ordner wechseln.","Busca texto, ruta, ID de hablante o GUID. A la derecha puedes limitar la búsqueda a esta carpeta.","Cherchez un texte, chemin, ID de personnage ou GUID. Le bouton à droite limite la recherche au dossier.","本文、パス、話者 ID、GUID で検索します。右のボタンで対象フォルダーを切り替えます。","Ищите по фразе, пути, ID говорящего или GUID. Справа выберите поиск по всем папкам или только по текущей.","Metin, yol, konuşmacı kimliği veya GUID arayın. Sağdaki düğmeyle klasör kapsamını değiştirin.","按文本、路径、说话人 ID 或 GUID 搜索。右侧按钮可切换当前文件夹与全局搜索。"],"Select a string":["Texte","Textos","Textes","テキスト","Строки","Metinler","文本"],"Select a result to see its text. Show folder takes you to the surrounding lines. Drag the brass dividers to resize panes.":["Text auswählen und Ordner anzeigen, um den Kontext zu lesen. Trennleisten ziehen oder zum Zurücksetzen doppelklicken.","Elige un texto y abre su carpeta para ver el contexto. Arrastra los separadores o haz doble clic para restablecerlos.","Sélectionnez une réplique et ouvrez son dossier pour voir le contexte. Glissez les séparateurs ou double-cliquez pour réinitialiser.","行を選び、場所を表示すると前後を確認できます。仕切りをドラッグして幅を調整し、ダブルクリックで戻します。","Выберите строку и откройте её папку для просмотра контекста. Перетащите разделители для настройки ширины, дважды нажмите для сброса.","Satırı seçip bağlam için klasörünü açın. Ayraçları sürükleyin veya sıfırlamak için çift tıklayın.","选中一行并打开所在文件夹查看上下文。拖动分隔条调整宽度，双击重置。"],"Choose a display style":["Textansicht","Vista del texto","Affichage du texte","表示形式","Отображение текста","Metin görünümü","文本显示方式"],"Game tags preview lets you edit. The female and male previews show how the game will resolve gender tags.":["In der Tag-Ansicht bearbeiten. Die Vorschau zeigt je nach Geschlecht die passende Variante und ist schreibgeschützt.","Edita con las etiquetas visibles. Las vistas femenina y masculina son de solo lectura.","Modifiez avec les balises visibles. Les aperçus féminin et masculin sont en lecture seule.","ゲームタグ表示で編集します。女性・男性の表示は確認専用です。","Редактируйте в режиме с тегами игры. Мужской и женский варианты доступны только для просмотра.","Etiket görünümünde düzenleyin. Kadın ve erkek önizlemeleri salt okunurdur.","在标签视图中编辑。男、女性主角预览仅供查看。"],"Edit the dialogue":["Textansicht","Área de edición","Espace de travail","編集画面","Рабочая область","Çalışma alanı","编辑区"],"Read the original on the left and type in Edited. Preserve formatting tags. Revert restores the original for that field.":["Links steht das Original. Rechts bearbeiten und Tags beibehalten. Zurücksetzen stellt den ursprünglichen Text wieder her.","Lee el original a la izquierda y edita a la derecha sin alterar las etiquetas. Revertir restaura el original.","Lisez l’original à gauche et modifiez à droite en conservant les balises. Rétablir annule les changements du champ.","左が原文、右が編集欄です。タグを維持してください。元に戻すとその欄が原文に戻ります。","Слева оригинал, справа поле правки. Сохраняйте теги. Кнопка возврата восстанавливает исходный текст поля.","Solda özgün metin var. Sağda etiketleri koruyarak düzenleyin. Geri al alanı sıfırlar.","左侧为原文，右侧可编辑。保留标签，点击还原可恢复该栏原文。"],"Check your changes":["Textvergleich","Comparar textos","Comparaison","差分表示","Сравнение строк","Metin karşılaştırma","文本对比"],"Switch comparison on to highlight removed words in red and additions in green. Turning it off leaves your edits intact.":["Rot zeigt entfernte, Grün neue Wörter. Ausschalten behält Änderungen bei. Schreibprüfung hängt vom Browser ab, Grammatikhinweise gelten für Englisch.","Rojo indica eliminaciones y verde adiciones. Desactivar conserva los cambios. La ortografía depende del navegador y la gramática se revisa en inglés.","Le rouge indique les suppressions, le vert les ajouts. Désactiver conserve les modifications. Orthographe selon le navigateur, grammaire en anglais.","赤は削除、緑は追加です。オフでも編集内容は残ります。スペルチェックはブラウザー依存で、文法のヒントは英語用です。","Красным выделены удаления, зелёным — добавления. Отключение не отменяет правки. Орфографию проверяет браузер, грамматические подсказки рассчитаны на английский.","Silinenler kırmızı, eklenenler yeşildir. Kapatmak değişiklikleri silmez. Yazım tarayıcıya bağlıdır, dil bilgisi önerileri İngilizcedir.","红色表示删除，绿色表示新增。关闭不会丢失改动。拼写检查由浏览器提供，语法提示针对英语。"],"Translate a line":["Übersetzungsmodus","Modo de traducción","Mode traduction","翻訳モード","Режим перевода","Çeviri modu","翻译模式"],"Switch on Translation mode and select a language. Enter your translation in the third field. The installed translation appears above it when available.":["Zielsprache wählen und im dritten Feld übersetzen. Falls vorhanden, steht die Spielübersetzung darüber.","Elige el idioma y traduce en el tercer campo. Arriba verás la traducción instalada, si existe.","Choisissez la langue et traduisez dans le troisième champ. La traduction installée apparaît au-dessus si disponible.","言語を選んで3番目の欄に訳を入力します。既存の訳があれば上に表示されます。","Выберите язык и введите перевод в третьем поле. Выше отображается перевод из игры, если он есть.","Dili seçip üçüncü alana çeviriyi girin. Varsa yüklü çeviri üstte görünür.","选择语言，在第三栏输入译文。若存在游戏译文，会显示在上方。"],"Follow the conversation":["Dialogverknüpfungen","Enlaces de diálogo","Liens du dialogue","会話の分岐","Связи реплик","Diyalog bağlantıları","对话分支"],"Use Previous or Next under Dialogue links to inspect branches. Back returns to the last line you visited.":["Verknüpfungen zeigen mögliche Antworten, unabhängig vom Spielstand. Dieselbe ID ändert alle Vorkommen. Zurück führt zur letzten Zeile.","Los enlaces muestran respuestas posibles sin evaluar tu partida. Un ID compartido cambia en todas partes. Atrás vuelve a la línea anterior.","Les liens montrent les réponses possibles sans lire la sauvegarde. Un ID partagé change partout. Retour revient à la dernière réplique.","セーブの条件に関係なく分岐候補を表示します。共有 ID の変更はすべての使用箇所に反映されます。戻ると直前の行に移動します。","Связи показывают возможные ответы без учёта сохранения. Правка общего ID меняет все его появления. «Назад» вернёт к прошлой строке.","Bağlantılar kayıt koşullarına bakmadan olası yanıtları gösterir. Ortak kimlik her yerde değişir. Geri ile önceki satıra dönün.","分支展示可能的回复，不判断存档条件。共享 ID 的改动影响所有引用。返回可回到上一行。"],"Review the whole mod":["Mod vergleichen","Comparar mod","Comparer le mod","MOD を比較","Сравнить мод","Modu karşılaştır","比较模组"],"Compare mod collects changes across folders. Filter by language, include unchanged imports if needed, then copy or save the complete filtered report.":["Alle Änderungen vergleichen, nach Sprache filtern und bei Bedarf unveränderte Importe einblenden. Kopieren und TXT erfassen alle gefilterten Seiten.","Compara todos los cambios por idioma e incluye importaciones sin cambios si quieres. Copiar y TXT abarcan todas las páginas filtradas.","Comparez par langue et incluez les imports inchangés si besoin. La copie et le TXT couvrent toutes les pages filtrées.","言語で絞り込み、未変更の行も表示できます。コピーと TXT 出力は絞り込み後の全ページが対象です。","Сравните правки по языкам. Можно включить неизменённые строки импорта. Копирование и TXT охватывают все страницы с учётом фильтра.","Dile göre süzün, isterseniz değişmeyen satırları ekleyin. Kopyalama ve TXT tüm süzülen sayfaları kapsar.","按语言筛选整个模组，可包含未改动的导入文本。复制和 TXT 导出涵盖筛选后的所有页面。"],"Keep a backup":["Projekt als Datei speichern","Guardar proyecto en archivo","Enregistrer le projet dans un fichier","プロジェクトをファイルに保存","Сохранить проект в файл","Projeyi dosyaya kaydet","将项目保存为文件"],"Use Save project as a file or Ctrl+S to keep your edits and mod details. Reopen this file with Import / Open.":["Mit Ctrl+S Projekt und Mod-Details sichern. Über Importieren wieder öffnen. Browserdaten können verloren gehen.","Ctrl+S guarda el proyecto y sus datos. Reábrelo con Importar. El navegador puede perder borradores.","Ctrl+S sauvegarde le projet et ses détails. Rouvrez-le via Importer. Les brouillons locaux peuvent disparaître.","Ctrl+S で設定を含むプロジェクトを保存し、取込から開きます。ブラウザーの下書きは消える場合があります。","Ctrl+S сохраняет проект с описанием мода. Откройте его через импорт. Черновики в браузере могут исчезнуть.","Ctrl+S ile projeyi ve bilgileri kaydedin. İçe aktar ile açın. Tarayıcı taslakları silinebilir.","按 Ctrl+S 保存项目和模组信息，通过导入重新打开。浏览器草稿可能丢失。"],"Name your mod":["Mod-Details","Datos del mod","Détails du mod","MOD 設定","Описание мода","Mod bilgileri","模组信息"],"Set the mod name, a unique folder name, the author and version before packaging.":["Name, eindeutigen Ordner, Autor und Version vor dem Export festlegen.","Define nombre, carpeta única, autor y versión antes de exportar.","Renseignez le nom, le dossier unique, l’auteur et la version avant l’export.","出力前に名前、固有フォルダー名、作者、バージョンを設定します。","Перед экспортом задайте название, уникальную папку, автора и версию.","Dışa aktarmadan önce ad, benzersiz klasör, yazar ve sürüm girin.","导出前填写模组名、唯一文件夹名、作者和版本。"],"Export your work":["Mod exportieren","Exportar mod","Exporter le mod","MOD を出力","Экспорт мода","Modu dışa aktar","导出模组"],"Export mod creates a ZIP of edited lines or a single language JSON. You can replay this tour at any time.":["Nur Änderungen als Mod-ZIP oder einzelne Sprachdatei exportieren. Den Rundgang können Sie jederzeit wiederholen.","Exporta solo los cambios en ZIP o JSON de un idioma. Puedes repetir la visita cuando quieras.","Exportez uniquement les changements en ZIP ou JSON par langue. La visite peut être relancée à tout moment.","変更のみを MOD の ZIP または言語別 JSON に出力します。ガイドは何度でも開けます。","Экспортируйте только изменения в ZIP мода или JSON одного языка. Обучение можно пройти снова.","Yalnızca değişiklikleri ZIP veya tek dil JSON olarak aktarın. Rehberi tekrar açabilirsiniz.","仅导出改动，可选模组 ZIP 或单语言 JSON。随时可以重看指南。"]};
+let ui=0;
+const languageIDs=Object.keys(langs);
+function tr(s){
+ if(!ui||typeof s!=='string')return s;
+ const exact=s.trim(),k=Object.hasOwn(translations,exact)?exact:exact.replace(/^[·← ]+|[ ·→?]+$/g,'').trim();
+ return Object.hasOwn(translations,k)?s.replace(k,()=>translations[k][ui-1]):s
+}
+function localMessage(s){
+ if(!ui)return s;
+ for(const k of ['Invalid localisation file','Reading the modding archive','Loading language references'])if(s.startsWith(k))return tr(k)+s.slice(k.length);
+ return tr(s)
+}
+function setupUI(){
+ const selectors=[$('startLanguage'),$('uiLanguage')],bindings=[];
+ if(!document.createTreeWalker)return;
+ const walk=document.createTreeWalker(document.body,4);
+ function formatUI(s){
+  if(s.includes('Dialogue viewer and editor'))return s.replace('Dialogue viewer and editor',tr('Dialogue viewer and editor'));
+  if(s.startsWith('Ctrl + S'))return 'Ctrl + S · '+tr('Save project as a file');
+  if(s==='Edited · enGB')return tr('Edited')+' · enGB';
+  if(s==='Scriptorium · Field guide')return 'Scriptorium · '+tr('Field guide');
+  return tr(s)
+ }
+ for(let node;node=walk.nextNode();){
+  if(!node.nodeValue.trim()||node.parentElement.closest('script,style,#englishGuide'))continue;
+  const original=node.nodeValue;
+  bindings.push(()=>{node.nodeValue=formatUI(original)})
+ }
+ for(const element of document.querySelectorAll('[title],[placeholder],[aria-label]')){
+  for(const key of ['title','placeholder','aria-label']){
+   const s=element.getAttribute(key);if(s)bindings.push(()=>element.setAttribute(key,tr(s)))
+  }
+ }
+ function change(l,save){
+  ui=Math.max(0,languageIDs.indexOf(l));l=languageIDs[ui];
+  if(save)try{localStorage.setItem('Scriptorium.interface',l)}catch{}
+  for(const box of selectors)box.value=l;
+  document.documentElement.lang=LANG_TAGS[l];document.title='Scriptorium · Rogue Trader · '+tr('Dialogue viewer and editor');
+  for(const render of bindings)render();
+  hidden('englishGuide',!!ui);hidden('translatedGuide',!ui);
+  const manual=$('translatedGuide');manual.replaceChildren();
+  if(ui)for(const [,title,copy] of lessons){
+   const p=el('p');p.append(el('b','',tr(title)),el('br'),tr(copy));manual.append(p)
+  }
+  if(!window.showDirectoryPicker)text('pickerNote',ui?tr('picker'):'This browser uses the compatibility picker. The local file list stays on this computer.');
+  if(loaded){
+   archives=makeTree(allRows);text('everywhere',tr(inFolder?'This folder':'All folders'));
+   runFilter({follow:true});resizeAll();
+   if(!dirty)text('saveMsg',tr('Local session'));
+   if($('sourceStatus').dataset.info)showSource(...JSON.parse($('sourceStatus').dataset.info));
+  }
+  if(!busy&&!$('loading').hidden)stateLabel(loaded?$('sourceStatus').textContent:tr('Choose the installation folder containing Modding and WH40KRT_Data.'))
+ }
+ for(const box of selectors){opts(box.id,Object.entries(langs));box.onchange=()=>change(box.value,true)}
+ let first='enGB';try{first=localStorage.getItem('Scriptorium.interface')||first}catch{}
+ change(first,false)
+}
+function showSource(n,l,m){
+ $('sourceStatus').dataset.info=JSON.stringify([n,l,m]);
+ text('sourceStatus',number(n)+tr(' strings · ')+l+tr(' languages · ')+number(m)+tr(' matched paths'))
+}
+
+const def=()=>({DisplayName:tr('Localisation Mod'),UniqueName:'LocalisationMod',Author:'',Version:'1.0.0',Description:tr('Custom localisation for Rogue Trader.'),Repository:'',HomePage:'',Dependencies:[]});
 const settings={BundlesLayout:{m_Guids:[],m_Bundles:[]},BundleDependencies:{m_List:[]},BlueprintPatches:[]};
 let initial='';const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const validID=id=>/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(id)&&!/^(?:con|nul|prn|aux|com[0-9]|lpt[0-9])$/i.test(id);
 function validateMeta(m){
- if(!m||typeof m!=='object'||!validID(m.UniqueName)||!m.DisplayName?.trim()||!/^\d+(?:\.\d+){1,3}$/.test(m.Version))throw Error('Use a valid mod name, folder ID and numeric version.');
- let clean=def();for(let k of ['UniqueName','DisplayName','Author','Version','Description']){if(typeof m[k]!=='string')throw Error('Missing mod field '+k);clean[k]=m[k]}return clean
+ if(!m||typeof m!=='object'||!validID(m.UniqueName)||!m.DisplayName?.trim()||!/^\d+(?:\.\d+){1,3}$/.test(m.Version))throw Error(tr('Use a valid mod name, folder ID and numeric version.'));
+ let clean=def();for(let k of ['UniqueName','DisplayName','Author','Version','Description']){if(typeof m[k]!=='string')throw Error(tr('Missing mod field ')+k);clean[k]=m[k]}return clean
 }
 function parseLoc(doc){
- if(!doc||typeof doc.strings!=='object'||!doc.strings||Array.isArray(doc.strings))throw Error('Expected Owlcat JSON with a strings object.');
+ if(!doc||typeof doc.strings!=='object'||!doc.strings||Array.isArray(doc.strings))throw Error(tr('Expected Owlcat JSON with a strings object.'));
  const a=new Map();
  for(let [k,r] of Object.entries(doc.strings)){
- let id=k.toLowerCase();if(!uuid.test(id)||a.has(id)||typeof r?.Text!=='string'||(r.Offset!==undefined&&!Number.isSafeInteger(r.Offset)))throw Error('Invalid localisation entry '+k);
+ let id=k.toLowerCase();if(!uuid.test(id)||a.has(id)||typeof r?.Text!=='string'||(r.Offset!==undefined&&!Number.isSafeInteger(r.Offset)))throw Error(tr('Invalid localisation entry ')+k);
  a.set(id,{Text:r.Text,Offset:r.Offset??0})
  }return a
 }
@@ -334,11 +406,11 @@ function diff(a,b){
 function checkTags(orig,s){
  let warnings=[];
  const tags=t=>(t.match(/\{[^{}]*\}|<\/?(?:b|i|u|color|size|link)(?:=[^>]+)?>/gi)||[]).filter(x=>!x.startsWith('{mf|')).sort().join(' ');
- if(/[{}]/.test(s.replace(/\{[^{}]*\}/g,''))||[...s.matchAll(/\{mf[^{}]*\}/gi)].some(m=>!/^\{mf\|[^|{}]*\|[^|{}]*\}$/.test(m[0])))warnings.push('Check braces or a malformed {mf|…|…} tag.');
- if(orig!==undefined&&tags(orig)!==tags(s))warnings.push('Formatting or placeholder tags differ from the original.');
+ if(/[{}]/.test(s.replace(/\{[^{}]*\}/g,''))||[...s.matchAll(/\{mf[^{}]*\}/gi)].some(m=>!/^\{mf\|[^|{}]*\|[^|{}]*\}$/.test(m[0])))warnings.push(tr('Check braces or a malformed {mf|…|…} tag.'));
+ if(orig!==undefined&&tags(orig)!==tags(s))warnings.push(tr('Formatting or placeholder tags differ from the original.'));
  const count=t=>(t.match(/\{mf\|/gi)||[]).length;
- if(orig!==undefined&&count(s)<count(orig))warnings.push('A gender tag was removed.');
- if(!s.trim())warnings.push('This change clears the line.');
+ if(orig!==undefined&&count(s)<count(orig))warnings.push(tr('A gender tag was removed.'));
+ if(!s.trim())warnings.push(tr('This change clears the line.'));
  return warnings
 }
 const languages=Object.keys(langs),makeTables=()=>Object.fromEntries(languages.map(k=>[k,new Map()]));
@@ -358,22 +430,22 @@ function snapshot(pr=project){
  return {format:'Scriptorium/1',manifest:pr.meta,edits,imported:[...pr.imported],importLanguages:[...pr.importLanguages],current:pr.current,lang:pr.lang}
 }
 function restore(obj){
- if(!['Scriptorium/1','Librarium/1'].includes(obj?.format)||!obj.edits||!Array.isArray(obj.imported))throw Error('This is not a Scriptorium project.');
+ if(!['Scriptorium/1','Librarium/1'].includes(obj?.format)||!obj.edits||!Array.isArray(obj.imported))throw Error(tr('This is not a Scriptorium project.'));
  const pr=fresh();pr.meta=validateMeta(obj.manifest);pr.lang=languages.includes(obj.lang)?obj.lang:'enGB';
- for(let id of obj.imported){if(typeof id!=='string'||!uuid.test(id))throw Error('Invalid imported ID.');pr.imported.add(id)}
+ for(let id of obj.imported){if(typeof id!=='string'||!uuid.test(id))throw Error(tr('Invalid imported ID.'));pr.imported.add(id)}
  for(const [id,ls] of obj.importLanguages||[]){
-  if(!pr.imported.has(id)||!Array.isArray(ls)||!ls.every(l=>languages.includes(l)))throw Error('Invalid import languages.');
+  if(!pr.imported.has(id)||!Array.isArray(ls)||!ls.every(l=>languages.includes(l)))throw Error(tr('Invalid import languages.'));
   pr.importLanguages.set(id,[...new Set(ls)])
  }
  for(let [l,doc] of Object.entries(obj.edits)){
- if(!languages.includes(l))throw Error('Unsupported language '+l);
+ if(!languages.includes(l))throw Error(tr('Unsupported language ')+l);
  for(let [id,r] of parseLoc(doc)){setEdit(l,id,r.Text,r.Offset,pr,true)}
  }
  if(typeof obj.current==='string'&&uuid.test(obj.current))pr.current=obj.current;
  return pr
 }
 function merge(language,map,pr=project){
- if(!languages.includes(language))throw Error('Invalid language');
+ if(!languages.includes(language))throw Error(tr('Invalid language'));
  for(let [id,item] of map){setEdit(language,id,item.Text,item.Offset,pr,true);pr.imported.add(id);
  const ls=pr.importLanguages.get(id)||[];if(!ls.includes(language))ls.push(language);pr.importLanguages.set(id,ls)
  }
@@ -386,7 +458,7 @@ function pack(pr=project){
  const encoder=new TextEncoder(),meta=validateMeta(pr.meta),root=meta.UniqueName+'/',parts=[],central=[];let size=0;
  const files=[['Assemblies/',''],['Blueprints/',''],['Bundles/',''],['Localization/',''],['OwlcatModificationManifest.json',format(meta)],['OwlcatModificationSettings.json',format(settings)]];
  for(let l of languages)if(pr.edits[l].size)files.push(['Localization/'+l+'.json',loc(l,pr)]);
- if(files.length===6)throw Error('There are no edits to export.');
+ if(files.length===6)throw Error(tr('There are no edits to export.'));
  const crcTable=Uint32Array.from({length:256},(_,c)=>{for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
  function write(a,...numbers){for(const [v,n] of numbers)for(let i=0;i<n;i++)a.push(v>>>(8*i)&255)}
  const now=new Date(),date=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate(),time=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
@@ -411,11 +483,11 @@ const pageSize=65,storeName='rogueTrader.Scriptorium.1';
 let currentScope='all',folder='',expanded=new Set(),inFolder=false,results=[],page=0,back=[],forward=[],direction=1,selected=null,changed=new Set(),allRows=[],parents=[],folders=[],labels=[],lookupText=[],cache=[],incoming=[],activeList=new Map(),archives=null,tree=null;
 let noticeTimer,saveTimer,filterTimer,dirty=false;
 function toast(msg){text('toast',msg);hidden('toast',false);clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>hidden('toast',true),4200)}
-function persist(){clearTimeout(saveTimer);try{localStorage.setItem(storeName,JSON.stringify(snapshot()));text('saveMsg','Draft saved in this browser');dirty=false}catch{dirty=true;text('saveMsg','Browser storage unavailable · Save project to keep your work')}}
-function saveSoon(){dirty=true;text('saveMsg','Saving draft…');clearTimeout(saveTimer);saveTimer=setTimeout(persist,450)}
+function persist(){clearTimeout(saveTimer);try{localStorage.setItem(storeName,JSON.stringify(snapshot()));text('saveMsg',tr('Draft saved in this browser'));dirty=false}catch{dirty=true;text('saveMsg',tr('Browser storage unavailable · Save project to keep your work'))}}
+function saveSoon(){dirty=true;text('saveMsg',tr('Saving draft…'));clearTimeout(saveTimer);saveTimer=setTimeout(persist,450)}
 function download(name,data){let blob=data instanceof Blob?data:new Blob([data],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function save(){download(project.meta.UniqueName+'.scriptorium.json',format(snapshot()));persist();dirty=false;toast('Project backup created')}
-function ask(title,body,ok='Continue'){return new Promise(resolve=>{let box=$('confirmBox');text('confirmTitle',title);text('confirmText',body);text('yes',ok);box.onclose=()=>resolve(box.returnValue==='yes');box.returnValue='';on('yes',()=>box.close('yes'));on('no',()=>box.close('no'));box.showModal()})}
+function save(){download(project.meta.UniqueName+'.scriptorium.json',format(snapshot()));persist();dirty=false;toast(tr('Project backup created'))}
+function ask(title,body,ok=tr('Continue')){return new Promise(resolve=>{let box=$('confirmBox');text('confirmTitle',title);text('confirmText',body);text('yes',ok);box.onclose=()=>resolve(box.returnValue==='yes');box.returnValue='';on('yes',()=>box.close('yes'));on('no',()=>box.close('no'));box.showModal()})}
 function nameFor(i){return labels[i].replace(/_Text$|_String$|_\.Text_$/,'')}
 function kind(i){let r=rows[i];return r[3]||(/bark/i.test(r[1])?'Bark':/Epilogue/.test(r[1])?'Epilogue':i>=archiveSize?'Unmapped':'String')}
 const currentIndex=()=>ids.get(project.current),descendant=(k,f)=>!f||k===f||k.startsWith(f+'/');
@@ -439,7 +511,7 @@ function reconcile(){
  archives=makeTree(allRows)
 }
 function makeTree(indices){
- const root={name:'All folders',path:'',kids:new Map(),count:0};
+ const root={name:tr('All folders'),path:'',kids:new Map(),count:0};
  for(let i of indices){
  let node=root;node.count++;
  for(let name of folders[i].split('/')){
@@ -468,7 +540,7 @@ function drawTree(reveal=false){
 function scopeList(){return currentScope==='all'?allRows:[...(currentScope==='edited'?changed:project.imported)].map(k=>ids.get(k)).filter(i=>i!==undefined)}
 function counts(){
  text('allN',number(rows.length));text('impN',number(project.imported.size));text('editN',number(changed.size));text('projectName',project.meta.DisplayName);
- text('footerInfo',languages.filter(l=>project.edits[l].size).map(l=>l+' · '+number(project.edits[l].size)).join('     /     ')||'No overrides yet');
+ text('footerInfo',languages.filter(l=>project.edits[l].size).map(l=>l+' · '+number(project.edits[l].size)).join('     /     ')||tr('No overrides yet'));
  for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.scope===currentScope))
 }
 function runFilter({follow=false,reveal=false,keep=false}={}){
@@ -485,17 +557,17 @@ function runFilter({follow=false,reveal=false,keep=false}={}){
  drawTree(reveal);counts();drawList();if(!keep)drawDesk();
 }
 function chooseFolder(path,open=true){
- folder=path;inFolder=true;text('everywhere','This folder');if(open)for(let p of folderParts(path))expanded.add(p);
- runFilter({follow:false,reveal:open});if(!results.length&&!$('search').value)toast('No strings in this folder for the current filter')
+ folder=path;inFolder=true;text('everywhere',tr('This folder'));if(open)for(let p of folderParts(path))expanded.add(p);
+ runFilter({follow:false,reveal:open});if(!results.length&&!$('search').value)toast(tr('No strings in this folder for the current filter'))
 }
 function switchScope(s){
- currentScope=s;folder='';expanded.clear();$('search').value='';inFolder=false;text('everywhere','All folders');runFilter({follow:true})
+ currentScope=s;folder='';expanded.clear();$('search').value='';inFolder=false;text('everywhere',tr('All folders'));runFilter({follow:true})
 }
 function showFolder(path){
- currentScope='all';$('search').value='';inFolder=false;text('everywhere','All folders');folder=path;expanded=new Set(folderParts(path));runFilter({follow:true,reveal:true})
+ currentScope='all';$('search').value='';inFolder=false;text('everywhere',tr('All folders'));folder=path;expanded=new Set(folderParts(path));runFilter({follow:true,reveal:true})
 }
-function lineLabel(i){const id=rows[i][0];return (changed.has(id)?'◆ ':'')+((rows[i][6]&2)?'Start · ':'')+nameFor(i)}
-function linePreview(i){let id=rows[i][0];return preview(project.edits[project.lang].get(id)?.Text??project.edits.enGB.get(id)?.Text??cache[i])||'〈Empty〉'}
+function lineLabel(i){const id=rows[i][0];return (changed.has(id)?'◆ ':'')+((rows[i][6]&2)?tr('Start · '):'')+nameFor(i)}
+function linePreview(i){let id=rows[i][0];return preview(project.edits[project.lang].get(id)?.Text??project.edits.enGB.get(id)?.Text??cache[i])||'〈'+tr('Empty')+'〉'}
 function updateItem(i){
  let b=activeList.get(i);if(!b)return;
  b.classList.toggle('selected',currentIndex()===i);b.children[0].textContent=lineLabel(i);b.children[0].classList.toggle('edited',changed.has(rows[i][0]));b.children[1].textContent=linePreview(i).slice(0,320)
@@ -503,9 +575,9 @@ function updateItem(i){
 function drawList(){
  const box=$('list');box.replaceChildren();activeList.clear();
  let start=page*pageSize,count=results.length;
- text('found',number(count));text('pg',count?number(start+1)+'–'+number(Math.min(start+pageSize,count))+' / '+number(count):'0 matches');
+ text('found',number(count));text('pg',count?number(start+1)+'–'+number(Math.min(start+pageSize,count))+' / '+number(count):tr('0 matches'));
  $('pgPrev').disabled=!page;$('pgNext').disabled=start+pageSize>=count;
- if(!count)box.append(el('div','empty',currentScope==='edited'&&!changed.size?'Edit any line to see your changes here.':currentScope==='imported'&&!project.imported.size?'Open a mod’s localisation JSON to see its lines here.':'No matches. Try another folder or clear your search.'));
+ if(!count)box.append(el('div','empty',currentScope==='edited'&&!changed.size?tr('Edit any line to see your changes here.'):currentScope==='imported'&&!project.imported.size?tr('Open a mod’s localisation JSON to see its lines here.'):tr('No matches. Try another folder or clear your search.')));
  for(let i of results.slice(start,start+pageSize)){let b=btn('lineitem','',()=>jump(i,false));b.title=rows[i][1];b.append(el('span','itemname'),el('span','excerpt'));box.append(b);activeList.set(i,b);updateItem(i)}
  box.scrollTop=0;activeList.get(currentIndex())?.scrollIntoView({block:'nearest'})
 }
@@ -526,22 +598,22 @@ function warningsFor(id){
 }
 function deskWarnings(){
  let i=currentIndex(),r=rows[i],msg=warningsFor(r[0]);
- if(i>=archiveSize)msg.unshift('Unmapped ID. No English source exists in this archive. Check the game version before exporting.');
- if(r[7]>1)msg.unshift('Shared string · '+r[7]+' dialogue records use this ID. An edit changes all of them.');
+ if(i>=archiveSize)msg.unshift(tr('Unmapped ID. No English source exists in this archive. Check the game version before exporting.'));
+ if(r[7]>1)msg.unshift(tr('Shared string · ')+r[7]+tr(' dialogue records use this ID. An edit changes all of them.'));
  text('warning',msg.join('\n'))
 }
 function syncScroll(area,bg){bg.scrollTop=area.scrollTop;bg.scrollLeft=area.scrollLeft}
 function paint(){
  const id=project.current,lang=project.lang,mode=$('view').value,edit=mode==='tags',en=reference('enGB',id),current=value('enGB',id);
  const [a,b]=showDiff(branch(en??'',mode),branch(current,mode));
- $('original').innerHTML=en===undefined?'No English original found.':a;
+ $('original').innerHTML=en===undefined?tr('No English original found.'):a;
  hidden('elayer',!edit);hidden('preview',edit);$('ebg').innerHTML=b+'\n';$('preview').innerHTML=b;
  syncScroll($('editor'),$('ebg'));$('revert').disabled=!project.edits.enGB.has(id);
- text('diffstatus',edit?(current.length+' characters · '+(project.edits.enGB.has(id)?'English edited':'English unchanged')):'Read only · switch to Game tags preview to edit');
+ text('diffstatus',edit?(current.length+tr(' characters · ')+(project.edits.enGB.has(id)?tr('English edited'):tr('English unchanged'))):tr('Read only · switch to Game tags preview to edit'));
  hidden('transCard',lang==='enGB');
  if(lang!=='enGB'){
  const original=reference(lang,id),translation=value(lang,id),[left,right]=showDiff(branch(original??'',mode),branch(translation,mode));
- text('tLabel',langs[lang]+' · '+lang);$('tRef').innerHTML=original!==undefined?'<small>Game original · '+lang+'</small><br>'+left:'<small>No installed translation for this line. Any supplied text is an override.</small>';
+ text('tLabel',langs[lang]+' · '+lang);$('tRef').innerHTML=original!==undefined?'<small>'+tr('Game original')+' · '+lang+'</small><br>'+left:'<small>'+tr('No installed translation for this line. Any supplied text is an override.')+'</small>';
  $('tbg').innerHTML=(original===undefined?'':right)+'\n';$('tpreview').innerHTML=right;hidden('tlayer',!edit);hidden('tpreview',edit);
  syncScroll($('translation'),$('tbg'));$('trevert').disabled=!project.edits[lang].has(id);$('copyEn').disabled=!edit
  }
@@ -552,19 +624,19 @@ function drawDesk(){
  hidden('lineHeading',!present);hidden('lineContent',!present);hidden('empty',present);$('reveal').disabled=!present;$('back').disabled=!back.length;$('forward').disabled=!forward.length;
  if(!present)return;selected=i;
  const parts=folderParts(folders[i]);$('crumbs').replaceChildren();for(let path of parts){if($('crumbs').childElementCount)$('crumbs').append(el('span','','›'));$('crumbs').append(btn('quiet',path.split('/').pop(),()=>showFolder(path)))}
- text('lineName',nameFor(i));text('guid',r[0]);text('role',[kind(i),r[3]==='Answer'?'Player choice':r[4],r[6]&2?'Entry point':'',r[6]&1?'Conditional':''].filter(Boolean).join(' · '));
+ text('lineName',nameFor(i));text('guid',r[0]);text('role',[tr(kind(i)),r[3]==='Answer'?tr('Player choice'):r[4],r[6]&2?tr('Entry point'):'',r[6]&1?tr('Conditional'):''].filter(Boolean).join(' · '));
  $('editor').value=value('enGB',r[0]);$('translation').value=project.lang==='enGB'?'':value(project.lang,r[0]);$('editor').scrollTop=0;$('translation').scrollTop=0;$('original').scrollTop=0;$('body').scrollTop=0;
  direction=r[5].length?1:-1;paint();drawRoutes()
 }
 function drawRoutes(){
  const i=currentIndex(),next=rows[i][5],prev=incoming[i],links=direction>0?next:prev;
- text('prevLinks','← Previous · '+prev.length);text('nextLinks','Next · '+next.length+' →');$('prevLinks').classList.toggle('primary',direction<0);$('nextLinks').classList.toggle('primary',direction>0);
- const box=$('routes');box.replaceChildren();if(!links.length)box.append(el('small','','No direct '+(direction>0?'outgoing':'incoming')+' text links in the archive.'));
+ text('prevLinks',tr('← Previous · ')+prev.length);text('nextLinks',tr('Next · ')+next.length+' →');$('prevLinks').classList.toggle('primary',direction<0);$('nextLinks').classList.toggle('primary',direction>0);
+ const box=$('routes');box.replaceChildren();if(!links.length)box.append(el('small','',tr(direction>0?'No next lines':'No previous lines')));
  let shown=0;function more(){
  for(let [index,s] of links.slice(shown,shown+25)){
  const r=rows[index],b=btn('route','',()=>jump(index));b.title=r[1];
- b.append(el('span','kind',s||kind(index)),el('span','excerpt',(r[6]&1?'◇ ':'')+linePreview(index).slice(0,340)),el('span','arrow',direction>0?'›':'‹'));box.append(b)}
- shown+=25;if(shown<links.length){let b=btn('quiet','More links…',()=>{b.remove();more()});box.append(b)}
+ b.append(el('span','kind',tr(s||kind(index))),el('span','excerpt',(r[6]&1?'◇ ':'')+linePreview(index).slice(0,340)),el('span','arrow',direction>0?'›':'‹'));box.append(b)}
+ shown+=25;if(shown<links.length){let b=btn('quiet',tr('More links…'),()=>{b.remove();more()});box.append(b)}
  }more()
 }
 function editLine(l,s,reset=false){
@@ -582,43 +654,43 @@ function openMod(){
 }
 function startSession(pr,scope){
  project=pr;reconcile();back=[];forward=[];$('view').value='tags';syncLang();
- currentScope=scope;$('search').value='';folder='';expanded.clear();inFolder=false;text('everywhere','All folders');
+ currentScope=scope;$('search').value='';folder='';expanded.clear();inFolder=false;text('everywhere',tr('All folders'));
  if(scope==='all')showFolder(folders[currentIndex()]);else switchScope(scope);persist()
 }
 async function openFile(){
- let f=$('inFile').files[0],lang=$('inLang').value;if(!f){text('importInfo','Choose a file first.');return}
+ let f=$('inFile').files[0],lang=$('inLang').value;if(!f){text('importInfo',tr('Choose a file first.'));return}
  $('readFile').disabled=true;
  try{
  const {doc:obj,fixed}=decodeFile(await f.text());
  if(['Scriptorium/1','Librarium/1'].includes(obj.format)){
  let pr=restore(obj);
- if((changed.size||project.imported.size||project.meta.UniqueName!==def().UniqueName)&&!await ask('Open project?','Your current draft will be replaced. Save a project backup first if you need it.','Open project'))return;
- $('importBox').close();startSession(pr,changedIDs(pr).size?'edited':pr.imported.size?'imported':'all');toast('Opened '+project.meta.DisplayName);return
+ if((changed.size||project.imported.size||project.meta.UniqueName!==def().UniqueName)&&!await ask(tr('Open project?'),tr('Your current draft will be replaced. Save a project backup first if you need it.'),tr('Open project')))return;
+ $('importBox').close();startSession(pr,changedIDs(pr).size?'edited':pr.imported.size?'imported':'all');toast(tr('Opened ')+project.meta.DisplayName);return
  }
- const map=parseLoc(obj);if(!map.size)throw Error('This file has no strings.');
- if(map.size>archiveSize*.9&&!await ask('Import an entire localisation?','This file covers most of the game. Original translations load through Game folder. Import will treat all differing lines as mod content.','Import as mod'))return;
+ const map=parseLoc(obj);if(!map.size)throw Error(tr('This file has no strings.'));
+ if(map.size>archiveSize*.9&&!await ask(tr('Import an entire localisation?'),tr('This file covers most of the game. Original translations load through Game folder. Import will treat all differing lines as mod content.'),tr('Import as mod')))return;
  let conflict=0,unknown=0,same=0;
  for(let [id,r] of map){
  if(!ids.has(id)||ids.get(id)>=archiveSize)unknown++;
  if(project.edits[lang].has(id)&&value(lang,id)!==r.Text)conflict++;
  if(r.Text===reference(lang,id))same++
  }
- if(conflict&&!await ask('Replace overlapping edits?',conflict+' edited lines differ from this file. Importing will replace those lines in '+lang+'. Other languages will be kept.','Merge file'))return;
+ if(conflict&&!await ask(tr('Replace overlapping edits?'),ui?conflict+' · '+tr('conflicts')+' '+lang:conflict+' edited lines differ from this file. Importing will replace those lines in '+lang+'. Other languages will be kept.',tr('Merge file')))return;
  merge(lang,map);$('importBox').close();startSession(project,'imported');
- toast(number(map.size)+' imported · '+same+' unchanged · '+unknown+' unmapped'+(fixed?' · Literal tabs or line breaks preserved':''))
+ toast(number(map.size)+tr(' imported · ')+same+tr(' unchanged · ')+unknown+tr(' unmapped')+(fixed?tr(' · Literal tabs or line breaks preserved'):''))
  }catch(e){text('importInfo',e.message)}finally{$('readFile').disabled=false}
 }
 function exportBox(){
  let list=languages.filter(l=>project.edits[l].size);text('exportTitle',project.meta.DisplayName+' · '+project.meta.Version+'  /  '+project.meta.UniqueName);
  const box=$('exportRows');box.replaceChildren();let msg=[];
- for(let l of list){let n=project.edits[l].size;box.append(el('div','mono','Localization/'+l+'.json   ·   '+number(n)+' lines'));
- if(l!=='enGB'&&[...project.edits[l].keys()].some(id=>reference(l,id)===undefined))msg.push(l+' · Some lines have no original translation for comparison.')}
- if(!list.length)msg.push('No changes yet. Edit or import at least one line.');
+ for(let l of list){let n=project.edits[l].size;box.append(el('div','mono','Localization/'+l+'.json   ·   '+number(n)+tr(' lines')));
+ if(l!=='enGB'&&[...project.edits[l].keys()].some(id=>reference(l,id)===undefined))msg.push(l+tr(' · Some lines have no original translation for comparison.'))}
+ if(!list.length)msg.push(tr('No changes yet. Edit or import at least one line.'));
  let warnings=0,unmapped=0,example;for(let id of changed){if(ids.get(id)>=archiveSize)unmapped++;if(warningsFor(id).length){warnings++;example??=id}}
- if(unmapped)msg.push(unmapped+' unmapped IDs will be included.');
- if(warnings)msg.push(warnings+' lines have tag or blank-text warnings. Review before publishing.');
- if(project.meta.UniqueName===def().UniqueName)msg.push('The mod uses a generic ID. Give it a unique name before sharing.');
- text('exportWarn',msg.join('\n'));if(example)$('exportRows').append(btn('small','Inspect first warning',()=>{$('exportBox').close();jump(ids.get(example))}));
+ if(unmapped)msg.push(unmapped+tr(' unmapped IDs will be included.'));
+ if(warnings)msg.push(warnings+tr(' lines have tag or blank-text warnings. Review before publishing.'));
+ if(project.meta.UniqueName===def().UniqueName)msg.push(tr('The mod uses a generic ID. Give it a unique name before sharing.'));
+ text('exportWarn',msg.join('\n'));if(example)$('exportRows').append(btn('small',tr('Inspect first warning'),()=>{$('exportBox').close();jump(ids.get(example))}));
  opts('outLang',list.map(l=>[l,l+'.json · '+langs[l]]));if(list.includes(project.lang))$('outLang').value=project.lang;
  for(let id of ['outLang','zip','json'])$(id).disabled=!list.length;
  $('exportBox').showModal()
@@ -659,8 +731,8 @@ function visit(n){
  if(n>=tourSteps.length){$('tour').close();return}
  step=Math.max(0,n);
  const [id,title,copy]=tourSteps[step];
- text('tourStep','STEP '+(step+1)+' / '+tourSteps.length);text('tourName',title);text('tourText',copy);
- $('prevTour').disabled=!step;text('nextTour',step===tourSteps.length-1?'Finish':'Next');
+ text('tourStep',tr('STEP ')+(step+1)+' / '+tourSteps.length);text('tourName',tr(title));text('tourText',tr(copy));
+ $('prevTour').disabled=!step;text('nextTour',step===tourSteps.length-1?tr('Finish'):tr('Next'));
  $(id).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  $('lesson').scrollTop=0;positionTour()
 }
@@ -685,25 +757,25 @@ function collectReport(filter,include){
  }
  if(include&&!filter)for(const id of project.imported){
   if(!project.importLanguages.has(id)&&!languages.some(l=>project.edits[l].has(id)))
-   entries.push({id,l:'Legacy import · language unknown',path:rows[ids.get(id)]?.[1]||'Unmapped',legacy:true})
+   entries.push({id,l:tr('Legacy import · language unknown'),path:rows[ids.get(id)]?.[1]||'Unmapped',legacy:true})
  }
  return entries.sort((a,b)=>a.path.localeCompare(b.path)||a.id.localeCompare(b.id)||a.l.localeCompare(b.l))
 }
 function reportHeading(r){return r.l+' · '+r.path+' · '+r.id}
 function versions(r){
- if(r.legacy)return ['[Original language unavailable]','[Reimport the JSON to compare this line]'];
- return [r.before===undefined?'[No installed reference]':r.before||'[Empty]',r.after||'[Empty]']
+ if(r.legacy)return [tr('[Original language unavailable]'),tr('[Reimport the JSON to compare this line]')];
+ return [r.before===undefined?'['+tr('No installed reference')+']':r.before||'['+tr('Empty')+']',r.after||'['+tr('Empty')+']']
 }
 function reportText(){
  return report.map(r=>{
   const [a,b]=versions(r);
-  return reportHeading(r)+'\nOriginal:\n'+a+'\nMod:\n'+b
+  return reportHeading(r)+'\n'+tr('Original')+':\n'+a+'\n'+tr('Mod')+':\n'+b
  }).join('\n\n')
 }
 function renderReport(){
  const box=$('reviewList'),count=report.length,start=reportPage*perPage;
  box.replaceChildren();box.scrollTop=0;
- text('reviewCount',count?number(start+1)+'–'+number(Math.min(count,start+perPage))+' of '+number(count)+' lines · Copy and TXT include all pages':'No matching lines. Edit a string or import a mod.');
+ text('reviewCount',count?number(start+1)+'–'+number(Math.min(count,start+perPage))+' / '+number(count)+tr(' lines · Copy and TXT include all pages'):tr('No matching lines. Edit a string or import a mod.'));
  $('prevReview').disabled=!reportPage;$('nextReview').disabled=start+perPage>=count;
  $('copyReport').disabled=$('saveReport').disabled=!count;
  for(const r of report.slice(start,start+perPage)){
@@ -711,7 +783,7 @@ function renderReport(){
   const [a,b]=versions(r),html=r.before===undefined?[escapeHTML(a),escapeHTML(b)]:diff(a,b);
   for(let i=0;i<2;i++){
    const col=el('div'),span=el('span');span.innerHTML=html[i];
-   col.append(el('b','',i?'Mod':'Original'),span);pair.append(col)
+   col.append(el('b','',i?tr('Mod'):tr('Original')),span);pair.append(col)
   }
   item.append(el('div','reviewPath',reportHeading(r)),pair);box.append(item)
  }
@@ -725,7 +797,7 @@ function bindExtras(){
  $('tour').onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();visit(step+(e.key==='ArrowRight'?1:-1))}};
  window.addEventListener('resize',positionTour);document.addEventListener('scroll',positionTour,true);
  on('reviewMod',()=>{
-  opts('reviewLang',[['','All languages'],...languages.filter(l=>project.edits[l].size||[...project.importLanguages.values()].some(ls=>ls.includes(l))).map(l=>[l,langs[l]+' · '+l])]);
+  opts('reviewLang',[['',tr('All languages')],...languages.filter(l=>project.edits[l].size||[...project.importLanguages.values()].some(ls=>ls.includes(l))).map(l=>[l,langs[l]+' · '+l])]);
   $('includeSame').checked=false;refreshReport();$('review').showModal()
  });
  $('reviewLang').onchange=$('includeSame').onchange=refreshReport;
@@ -734,11 +806,11 @@ function bindExtras(){
  on('saveReport',()=>download(project.meta.UniqueName+'-comparison.txt',new Blob([reportText()],{type:'text/plain;charset=utf-8'})));
  on('copyReport',async()=>{
   const content=reportText();
-  try{await navigator.clipboard.writeText(content);text('reviewCount','Copied all '+number(report.length)+' lines.')}
+  try{await navigator.clipboard.writeText(content);text('reviewCount',tr('Comparison copied.')+' '+number(report.length))}
   catch{
    const t=el('textarea');t.value=content;$('review').append(t);t.select();
    let copied=false;try{copied=document.execCommand('copy')}catch{}t.remove();
-   text('reviewCount',copied?'Comparison copied.':'Clipboard unavailable. Save as TXT to get all lines.')
+   text('reviewCount',copied?tr('Comparison copied.'):tr('Clipboard unavailable. Save as TXT to get all lines.'))
   }
  })
 }
@@ -748,14 +820,14 @@ function bind(){
  opts('lang',languages.filter(l=>l!=='enGB').map(l=>[l,langs[l]+' · '+l]));opts('inLang',languages.map(l=>[l,l+' · '+langs[l]]));
  for(let b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
  for(let b of $('tabs').children)b.onclick=()=>switchScope(b.dataset.scope);
- on('root',()=>{folder='';expanded.clear();$('search').value='';inFolder=false;text('everywhere','All folders');runFilter({follow:true});$('tree').scrollTop=0});
+ on('root',()=>{folder='';expanded.clear();$('search').value='';inFolder=false;text('everywhere',tr('All folders'));runFilter({follow:true});$('tree').scrollTop=0});
  on('toDialog',()=>{currentScope='all';$('search').value='';chooseFolder('World/Dialogs')});on('toEnd',()=>{currentScope='all';$('search').value='';chooseFolder('World/Dialogs/Epilogues')});
- on('everywhere',()=>{inFolder=!inFolder;text('everywhere',inFolder?'This folder':'All folders');runFilter({follow:true})});
+ on('everywhere',()=>{inFolder=!inFolder;text('everywhere',inFolder?tr('This folder'):tr('All folders'));runFilter({follow:true})});
  $('search').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(()=>runFilter({follow:true}),180)};
  on('pgPrev',()=>{if(page){page--;drawList()}});on('pgNext',()=>{if((page+1)*pageSize<results.length){page++;drawList()}});
  on('back',()=>{if(back.length){forward.push(currentIndex());jump(back.pop(),true,false)}});
  on('forward',()=>{if(forward.length){back.push(currentIndex());jump(forward.pop(),true,false)}});
- on('reveal',()=>showFolder(folders[currentIndex()]));on('copy',async()=>{try{await navigator.clipboard.writeText(project.current);toast('String ID copied')}catch{let r=document.createRange();r.selectNodeContents($('guid'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Press Ctrl+C to copy the selected ID')}});
+ on('reveal',()=>showFolder(folders[currentIndex()]));on('copy',async()=>{try{await navigator.clipboard.writeText(project.current);toast(tr('String ID copied'))}catch{let r=document.createRange();r.selectNodeContents($('guid'));getSelection().removeAllRanges();getSelection().addRange(r);toast(tr('Press Ctrl+C to copy the selected ID'))}});
  $('view').onchange=()=>{if(results.length)paint()};
  
  $('editor').oninput=()=>editLine('enGB',$('editor').value);
@@ -763,14 +835,14 @@ function bind(){
  for(let [id,bg] of [['editor','ebg'],['translation','tbg']])$(id).onscroll=()=>syncScroll($(id),$(bg));
  on('revert',()=>{$('editor').value=reference('enGB',project.current)??'';editLine('enGB','',true)});
  on('trevert',()=>{$('translation').value=reference(project.lang,project.current)??'';editLine(project.lang,'',true)});
- on('copyEn',async()=>{if(project.edits[project.lang].has(project.current)&&!await ask('Replace translation?','Replace your current translation with the edited English text?','Copy English'))return;$('translation').value=value('enGB',project.current);$('translation').oninput();$('translation').focus()});
+ on('copyEn',async()=>{if(project.edits[project.lang].has(project.current)&&!await ask(tr('Replace translation?'),tr('Replace your current translation with the edited English text?'),tr('Copy English')))return;$('translation').value=value('enGB',project.current);$('translation').oninput();$('translation').focus()});
  on('nextLinks',()=>{direction=1;drawRoutes()});on('prevLinks',()=>{direction=-1;drawRoutes()});
- on('help',()=>$('guide').showModal());on('new',async()=>{if(await ask('New project?','The current draft and mod details will be cleared. Save a backup first to keep them.','New project'))startSession(fresh(),'all')});
+ on('help',()=>$('guide').showModal());on('new',async()=>{if(await ask(tr('New project?'),tr('The current draft and mod details will be cleared. Save a backup first to keep them.'),tr('New project')))startSession(fresh(),'all')});
  on('import',()=>{text('importInfo','');$('inFile').value='';$('inLang').value='enGB';$('importBox').showModal()});
- $('inFile').onchange=()=>{let n=$('inFile').files[0]?.name||'';$('inLang').value=detect(n)||'enGB';text('importInfo',n.endsWith('.scriptorium.json')?'Project detected. The saved language settings will be used.':'')};
+ $('inFile').onchange=()=>{let n=$('inFile').files[0]?.name||'';$('inLang').value=detect(n)||'enGB';text('importInfo',n.endsWith('.scriptorium.json')?tr('Project detected. The saved language settings will be used.'):'')};
  on('readFile',openFile);
  on('settings',openMod);on('exportSettings',()=>{$('exportBox').close();openMod()});
- $('details').onsubmit=e=>{e.preventDefault();try{project.meta=validateMeta({DisplayName:$('modName').value.trim(),UniqueName:$('modID').value.trim(),Version:$('version').value.trim(),Author:$('modAuthor').value.trim(),Description:$('description').value});$('modBox').close();counts();persist();toast('Mod details updated')}catch(error){text('detailsError',error.message)}};
+ $('details').onsubmit=e=>{e.preventDefault();try{project.meta=validateMeta({DisplayName:$('modName').value.trim(),UniqueName:$('modID').value.trim(),Version:$('version').value.trim(),Author:$('modAuthor').value.trim(),Description:$('description').value});$('modBox').close();counts();persist();toast(tr('Mod details updated'))}catch(error){text('detailsError',error.message)}};
  on('save',save);on('export',exportBox);
  on('zip',()=>download(project.meta.UniqueName+'.zip',pack()));
  on('json',()=>{const l=$('outLang').value;if(l&&project.edits[l].size)download(l+'.json',loc(l))});
@@ -843,13 +915,13 @@ function showDiff(a,b){return switchOn('comparison')?diff(a,b):[escapeHTML(a),es
 function writingHints(text,locale){
  const plain=text.replace(/\{[^{}]*\}|<[^>]*>/g,' '),out=[];
  const repeated=plain.match(/(?:^|[^\p{L}])([\p{L}]{2,})[ \t]+\1(?!\p{L})/iu);
- if(repeated)out.push('Possible repeated word “'+repeated[1]+'”.');
+ if(repeated)out.push(tr('Possible repeated word')+' “'+repeated[1]+'”.');
  if(locale==='enGB'){
- if(/\b(?:he|she|it)\s+(?:are|have)\b/i.test(plain))out.push('Check the verb after “he”, “she” or “it”.');
- if(/\b(?:they|we|you)\s+(?:is|has)\b/i.test(plain))out.push('Check the verb after “they”, “we” or “you”.');
- if(/\b(?:would|could|should|might|must)\s+of\s+\w+/i.test(plain))out.push('Did you mean “have” after the modal verb?');
- if(/\b(?:a|an)\s+an?\s+\w+/i.test(plain))out.push('Check for two consecutive articles.');
- if(/\S[ \t]+[,;!?]/.test(plain))out.push('Check the space before punctuation.')
+ if(/\b(?:he|she|it)\s+(?:are|have)\b/i.test(plain))out.push(ui?tr('verb')+' · he / she / it':'Check the verb after “he”, “she” or “it”.');
+ if(/\b(?:they|we|you)\s+(?:is|has)\b/i.test(plain))out.push(ui?tr('verb')+' · they / we / you':'Check the verb after “they”, “we” or “you”.');
+ if(/\b(?:would|could|should|might|must)\s+of\s+\w+/i.test(plain))out.push(tr('Did you mean “have” after the modal verb?'));
+ if(/\b(?:a|an)\s+an?\s+\w+/i.test(plain))out.push(tr('Check for two consecutive articles.'));
+ if(/\S[ \t]+[,;!?]/.test(plain))out.push(tr('Check the space before punctuation.'))
  }
  return out
 }
@@ -886,7 +958,7 @@ function cacheDB(){
  return new Promise((ok,fail)=>{
  const req=indexedDB.open('Scriptorium.local',1);
  req.onupgradeneeded=()=>req.result.createObjectStore('local');
- req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);req.onblocked=()=>fail(Error('Cache locked'))
+ req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);req.onblocked=()=>fail(Error(tr('Cache locked')))
  })
 }
 function cacheAction(action,data){
@@ -901,12 +973,12 @@ function stateLabel(msg,progress){
  if(progress!=null)$('meter').value=progress
 }
 function loading(on){
- busy=on;for(let id of ['choose','folderFallback','again','forget'])$(id).disabled=on;
+ busy=on;for(let id of ['startLanguage','choose','folderFallback','again','forget'])$(id).disabled=on;
  hidden('cancelScan',!on||!worker);hidden('again',!loaded);hidden('forget',!activeCache)
 }
 function startupError(e){
  if(worker)worker.terminate();worker=null;loading(false);
- stateLabel(e.name==='AbortError'?'Selection cancelled.':e.message||String(e));
+ stateLabel(e.name==='AbortError'?tr('Selection cancelled.'):localMessage(e.message||String(e)));
 }
 function rootFiles(files){
  const wanted=new Set([archivePath,...languages.map(l=>localePath+l+'.json')].map(p=>p.toLowerCase()));
@@ -919,16 +991,16 @@ function rootFiles(files){
 }
 async function gather(get){
  const tar=await get(archivePath),files={};
- if(!tar)throw Error('Missing '+archivePath+'. Select the main Rogue Trader folder.');
+ if(!tar)throw Error(tr('Missing ')+archivePath+' · '+tr('Choose the installation folder containing Modding and WH40KRT_Data.'));
  for(let l of languages){const file=await get(localePath+l+'.json');if(file)files[l]=file}
- if(!files.enGB)throw Error('Missing '+localePath+'enGB.json. Select the main game folder.');
+ if(!files.enGB)throw Error(tr('Missing ')+localePath+'enGB.json · '+tr('Choose the installation folder containing Modding and WH40KRT_Data.'));
  return {tar,files}
 }
 async function pick(){
  if(!window.showDirectoryPicker){$('folderInput').click();return}
  try{
  const h=await window.showDirectoryPicker({mode:'read',id:'scriptorium'});
- loading(true);stateLabel('Locating the modding archive and language files…');
+ loading(true);stateLabel(tr('Locating the modding archive and language files…'));
  const files=await gather(async p=>{
  try{let dir=h,parts=p.split('/'),f=parts.pop();for(let name of parts)dir=await dir.getDirectoryHandle(name);
  return await (await dir.getFileHandle(f)).getFile()
@@ -939,35 +1011,35 @@ async function pick(){
 function scan(files){
  const url=URL.createObjectURL(new Blob([$('scanner').textContent],{type:'text/javascript'}));
  try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
- loading(true);stateLabel('Preparing the local index…',0);
+ loading(true);stateLabel(tr('Preparing the local index…'),0);
  worker.onmessage=async e=>{
  const {error,msg,progress,result}=e.data;
  if(error){startupError(Error(error));return}
- if(!result){stateLabel(msg,progress);return}
+ if(!result){stateLabel(localMessage(msg),progress);return}
  worker.terminate();worker=null;loading(true);
  try{
  result.version=CACHE_VERSION;
  let saved=false;
- if(db&&$('remember').checked){stateLabel('Saving local index…',98);try{await cacheAction('put',result);saved=true}catch{}}
+ if(db&&$('remember').checked){stateLabel(tr('Saving local index…'),98);try{await cacheAction('put',result);saved=true}catch{}}
  if(db&&!saved)try{await cacheAction('delete')}catch{}
  activeCache=saved;
  await useData(result);
- if(!saved&&$('remember').checked)toast('Index available for this session. Browser storage could not save a copy.');
+ if(!saved&&$('remember').checked)toast(tr('Index available for this session. Browser storage could not save a copy.'));
  }catch(e){startupError(e)}
  };
- worker.onerror=e=>startupError(Error(e.message||'Indexing failed. Reopen this file in a current desktop browser.'));
+ worker.onerror=e=>startupError(Error(e.message||tr('Indexing failed. Reopen this file in a current desktop browser.')));
  worker.postMessage(files)
 }
 async function unpack(blob){
  const stream=blob.stream().pipeThrough(new DecompressionStream('gzip'));return new Response(stream).json()
 }
 async function useData(data){
- stateLabel('Opening the local index…',99);
+ stateLabel(tr('Opening the local index…'),99);
  const raw=await unpack(data.index);
- if(!raw?.length)throw Error('No readable English strings in this installation.');
+ if(!raw?.length)throw Error(tr('No readable English strings in this installation.'));
  const refs=makeTables();
  for(let [l,b] of Object.entries(data.locales)){
- let texts=await unpack(b);if(texts.length!==raw.length)throw Error('Inconsistent language index. Select the game folder again.');
+ let texts=await unpack(b);if(texts.length!==raw.length)throw Error(tr('Inconsistent language index. Select the game folder again.'));
  refs[l]=texts
  }
  let previous=loaded?snapshot():null,stored=null,broken=false;
@@ -978,16 +1050,16 @@ async function useData(data){
  project=stored||fresh();reconcile();syncLang();
  $('loading').hidden=true;$('app').hidden=false;loaded=true;loading(false);
  if(stored&&project.imported.has(project.current))switchScope('imported');else showFolder(folders[currentIndex()]);
- text('sourceStatus',number(raw.length)+' strings · '+(1+Object.keys(data.locales).length)+' languages · '+number(data.matched)+' matched paths');
- text('saveMsg',broken?'No draft restored · use Save project for backups':stored?'Local draft restored':'Local session');
- if(data.skip||data.matched!==raw.length)toast((raw.length-data.matched)+' unmatched paths · '+data.skip+' unreadable blueprints. Check archive and game versions.');
+ showSource(raw.length,1+Object.keys(data.locales).length,data.matched);
+ text('saveMsg',broken?tr('No draft restored · use Save project for backups'):stored?tr('Local draft restored'):tr('Local session'));
+ if(data.skip||data.matched!==raw.length)toast((raw.length-data.matched)+tr(' unmatched paths · ')+data.skip+tr(' unreadable blueprints. Check archive and game versions.'));
  resizeAll()
 }
 async function boot(){
- bind();bindLayout();
+ bind();bindLayout();setupUI();
  if(!window.showDirectoryPicker){
   hidden('folderFallback',true);
-  text('pickerNote','This browser uses the compatibility picker. It may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.')
+  text('pickerNote',tr('This browser uses the compatibility picker. It may say “Upload” and count every file in the folder. This gives the editor a local file list. Nothing is sent online.'))
  }
  on('game',()=>{if(dirty)persist();$('loading').hidden=false;loading(false);stateLabel($('sourceStatus').textContent)});
  on('again',()=>{$('loading').hidden=true;resizeAll()});
@@ -1001,12 +1073,12 @@ async function boot(){
   scan(await gather(get))
  }catch(err){startupError(err)}
  };
- on('cancelScan',()=>startupError(Error('Indexing cancelled.')));
- on('forget',async()=>{try{await cacheAction('delete');activeCache=false;loading(false);stateLabel('Cached index removed. Your project is unchanged.')}catch(e){startupError(e)}});
+ on('cancelScan',()=>startupError(Error(tr('Indexing cancelled.'))));
+ on('forget',async()=>{try{await cacheAction('delete');activeCache=false;loading(false);stateLabel(tr('Cached index removed. Your project is unchanged.'))}catch(e){startupError(e)}});
  loading(true);
  try{db=await cacheDB();const saved=await cacheAction('get');if(saved?.version===CACHE_VERSION){activeCache=true;await useData(saved);return}}
  catch(e){if(activeCache){startupError(e);return}}
- loading(false);stateLabel('Choose the installation folder containing Modding and WH40KRT_Data.')
+ loading(false);stateLabel(tr('Choose the installation folder containing Modding and WH40KRT_Data.'))
 }
 boot().catch(startupError);
 

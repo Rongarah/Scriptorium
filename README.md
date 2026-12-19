@@ -1,8 +1,16 @@
 # SCRIPTORIUM
 
-An unofficial offline dialogue and localisation editor for Warhammer 40,000: Rogue Trader. Browse the script by folder, follow possible replies, compare edits and export a standalone text mod.
+**Offline dialogue viewer and editor for Warhammer 40,000: Rogue Trader.** Find a conversation, follow its branches, compare changes and export a text mod. Everything runs in a single HTML file.
+
+[Download Scriptorium.html](https://github.com/Rongarah/Scriptorium/raw/refs/heads/main/Scriptorium.html) · [Getting started](#getting-started) · [Compare a mod](#comparing-a-whole-mod) · [Export](#import-save-and-export)
+
+![Dialogue viewer showing the folder tree, related lines and the original and edited text side by side](docs/images/editor.jpg)
+
+*The screenshots use fictional dialogue written for this demonstration.*
 
 ## Getting started
+
+Choose **English**, **Deutsch**, **Español**, **Français**, **日本語**, **Русский**, **Türkçe** or **简体中文** on the start screen or in the top toolbar. Scriptorium remembers the interface language in your browser. The translation target is a separate setting.
 
 1. Open [Scriptorium.html](./Scriptorium.html) on GitHub and click **Download raw file**. Alternatively, download the repository ZIP and extract it.
 2. Open the saved HTML in a current desktop browser. Chrome, Brave or Edge are good starting points. No server, extensions, build tools or packages are required.
@@ -25,6 +33,8 @@ Select **Guided tour** beside the search bar for a walkthrough of the visible co
 ## Comparing a whole mod
 
 Select **Compare mod** beside the search bar to see the original and modified text side by side. The report covers the whole project, regardless of the folder or search on the desk. Each language version counts as one line. Filter by language or enable **Include unchanged imports** to check every entry in an imported file.
+
+![Mod comparison showing three edits, with removed words in red and additions in green](docs/images/comparison.jpg)
 
 **Copy text** and **Save as TXT** include all pages of the filtered report with paths, IDs and both texts. Use these for review or pasting into a document. The report contains original game text, so check what you can share before posting it publicly.
 
