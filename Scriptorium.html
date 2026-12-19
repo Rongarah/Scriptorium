@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Scriptorium · Rogue Trader dialogue editor</title>
+<style>
+*{box-sizing:border-box;scrollbar-color:#786b4f #101716;scrollbar-width:thin}
+:root{color-scheme:dark;--gold:#e5c991;--brass:#87704b;--green:#afe1b8;--dim:#a4b1a6;--ink:#07130f;--line:#394a40;--ivory:#ebe5d3;--metal:linear-gradient(180deg,#30342e,#171d1b 50%,#121714);--glass:radial-gradient(ellipse at 50% 5%,#132a22,transparent 95%),#07100f}
+body{margin:0;color:var(--ivory);font:14px/1.45 "Segoe UI",sans-serif;background:radial-gradient(ellipse at 70% 0%,#1d3035,transparent 65%),#0a0e10;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit;min-width:0}button,select{cursor:pointer}button,select,input,textarea{border-radius:2px;border:1px solid #536054;background:#0a1412;padding:8px 11px}button{background:var(--metal);box-shadow:inset 0 0 0 1px #0006;color:#e3ddc9;font-weight:550;white-space:nowrap}button:hover,select:hover{color:#fff3cb;border-color:var(--gold);background-color:#1d3029}button:disabled{opacity:.42;cursor:default}button:active{transform:translateY(1px)}:focus-visible{outline:2px solid #e6c982;outline-offset:1px}
+button.primary{color:#ceffd8;background:radial-gradient(ellipse,#265939,#0b281c);box-shadow:inset 0 0 6px #000b,0 0 0 1px #372c18;border:1px solid #baa06b;text-shadow:0 0 7px #94ebaf66}
+.primary:hover{background:#236448}.quiet{border-color:transparent;background:none;box-shadow:none;padding:5px 8px;color:var(--dim)}.quiet:hover{background:#30483d55}.small{font-size:12px;padding:5px 9px}
+[hidden]{display:none!important}.row,header,footer,.tabbar,.rail,.crumbs,.titlebar,.buttons,.brand,.panelhead{display:flex;align-items:center;gap:8px}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.spread,footer,.panelhead{justify-content:space-between}.muted,small{color:var(--dim);font-size:12px}strong{font-weight:600}h1,h2,h3,p{margin:0}h1,h2,h3,.cap,.panelhead,.tabbar button{font-family:Georgia,"Times New Roman",serif;font-weight:400}h1{font-size:26px;letter-spacing:4px;text-transform:uppercase;line-height:1.16;color:#ebd19e;text-shadow:1px 2px 2px black}h2{font-size:24px;color:var(--gold)}.cap,.panelhead,.tabbar button{font-size:13px;text-transform:uppercase;letter-spacing:1.35px}.cap{color:var(--gold)}
+header{padding:9px 18px;gap:18px;background:linear-gradient(110deg,#161c1b,#10221f 47%,#141c1a);box-shadow:0 2px 9px #000,inset 0 -3px #0009;border-bottom:1px solid #a48a56;z-index:2}.brand{gap:12px}.brand svg{width:75px;height:53px;filter:drop-shadow(0 2px 1px #000)}.brand small{display:block;color:#a8b7a7;letter-spacing:2px;text-transform:uppercase;font-size:10px;margin-top:3px}.projectname{border-left:1px solid #766443;padding-left:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold);font-size:15px}.projectname small{display:block;letter-spacing:.3px}
+#saveMsg:before,.status:before{content:"";display:inline-block;background:#8fce96;width:7px;height:7px;border-radius:50%;box-shadow:0 0 6px #6cbe8c;margin-right:8px}
+.rail{padding:10px 16px;gap:16px;border-bottom:1px solid #363b30;background:#0c1415}.tabbar{gap:0;flex-shrink:0}.tabbar button{font-size:12px;letter-spacing:1px;color:#b1bbad;padding:9px 12px;border-color:#514b3c}.tabbar button+button{border-left:0}.tabbar [aria-pressed=true]{color:var(--gold);background:linear-gradient(#2c372a,#182519);box-shadow:inset 0 -2px #c19e62}.tabbar i{font:12px "Segoe UI",sans-serif;margin-left:6px;color:#b5c5b6}
+.search{display:flex;align-items:center;background:var(--ink);border:1px solid #405448;box-shadow:inset 0 0 8px #0006;max-width:740px}.search input{padding:8px 10px 8px 2px;flex:1;background:transparent;border:0;color:#d9ebd9}.search svg{margin:0 10px;width:17px;stroke:var(--green)}.search:focus-within{border-color:#bca16b}.search input:focus{outline:none}.rail label{font-size:12px;color:#bdcaba}.rail select{padding-block:7px}
+main{min-height:0;display:grid;grid-template-columns:clamp(224px,19vw,365px) clamp(250px,22vw,425px) minmax(0,1fr);gap:10px;padding:11px 13px 8px;flex:1}
+.frame{display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0;border:1px solid #776749;outline:1px solid #060908;box-shadow:0 3px 8px #0009,inset 0 0 0 3px #0f1411,inset 0 0 0 4px #343a30;background:var(--glass);padding:4px}
+.panelhead{flex-shrink:0;padding:9px 11px;color:#e5ca93;background:radial-gradient(circle at 5px 5px,#baa77d 0.6px,#292820 2px,transparent 3px),radial-gradient(circle at calc(100% - 5px) 5px,#baa77d 0.6px,#292820 2px,transparent 3px),var(--metal);border-bottom:1px solid #786846;min-height:42px}
+.panelhead small{letter-spacing:.3px;font-family:"Segoe UI",sans-serif;text-transform:none}.panelhead button{font:12px "Segoe UI",sans-serif;padding:3px 6px}.scroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
+#tree{padding:7px 4px 12px}.branch{background:transparent;box-shadow:none;border:0;text-align:left;width:100%;display:flex;align-items:center;gap:6px;padding:7px 6px;font-size:13px;white-space:normal;color:#c6d8c9;font-weight:400;line-height:1.35;overflow-wrap:anywhere}.branch .sign{flex:0 0 13px;text-align:center;color:#ad9c72}.branch .branchname{flex:1}.branch small{color:#98b19e;font-size:11px}.branch.active,.branch:hover,.lineitem:hover{background:#2b4939a6;color:#fff4d7}.branch.active{box-shadow:inset 2px 0 #e7c980}.active .branchname,.branch.active small{color:var(--gold)}
+#list{scrollbar-gutter:stable}.lineitem,.route{display:block;width:100%;border:0;border-bottom:1px solid #35443b;background:transparent;box-shadow:none;text-align:left;padding:11px 12px;white-space:normal;font-weight:400;color:#d6e1d3;line-height:1.45;overflow-wrap:anywhere}.lineitem.selected{background:linear-gradient(90deg,#254532,#172a1f);box-shadow:inset 3px 0 #d9b677;color:#f1edcf}.itemname{font:12px/1.5 Consolas,monospace;color:#c6ba96;display:block;margin-bottom:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.edited{color:#b6edbc}.page{border-top:1px solid #484e3b;background:#141d19;justify-content:space-between;padding:6px 9px}.page button{padding:3px 12px}
+#desk{background:linear-gradient(135deg,#151f1d,#0d1514 60%);position:relative}.deskbody{padding:13px 15px 20px}.crumbs{font-size:12px;gap:3px;flex-wrap:wrap;color:#a29272;line-height:1.35}.crumbs button{padding:2px 3px;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:12px;color:#cfc4a5;font-weight:400}.crumbs button:hover{text-decoration:underline}
+.titlebar{margin:6px 0;gap:10px;justify-content:space-between}.titlebar h2{color:#f1e4c5;font:22px Georgia,serif;overflow-wrap:anywhere}.nodeinfo{color:#a5c5aa;font-size:12px}.mono{font:12px Consolas,monospace;overflow-wrap:anywhere}.nodeinfo button{font-size:12px;font-weight:400}.rule{margin:10px 0 14px;display:flex;align-items:center;gap:8px;color:#b59d65;line-height:10px}.rule:before,.rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#988058)}.rule:after{transform:rotate(180deg)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.card{min-width:0;display:flex;flex-direction:column;border:1px solid #887449;background:#101b16;position:relative;box-shadow:0 2px 6px #030604}.card .panelhead{font-size:12px;min-height:37px;padding:6px 11px;letter-spacing:1.3px}.paper{background:radial-gradient(ellipse at 40% 14%,#f1e8d2,#d9ceb7 80%,#beaa8c);color:#271f18;box-shadow:inset 0 0 17px #442b1366}.paper .panelhead{color:#554322;background:linear-gradient(#ede4cb,#cfbea0);border-bottom:1px solid #a28b64}.paper small{color:#57503a}.paper .text{max-height:49vh;overflow:auto}.text,.layer textarea,.layer pre{font:17px/1.51 Georgia,"Times New Roman",serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:4;padding:15px;margin:0;font-kerning:none;letter-spacing:0}.paper .text{font-size:17px}.layers{display:flex;flex-direction:column;flex:1}.layer{background:repeating-linear-gradient(0deg,#0000000a 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 10%,#10281e,#07130f);color:#bcdfbd;box-shadow:inset 0 0 13px #0008;position:relative;min-height:222px;flex:1;overflow:hidden}.layer textarea,.layer pre{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;resize:none;overflow:auto;color:inherit;font-family:"Segoe UI",sans-serif;font-size:16px;scrollbar-gutter:stable}.layer pre{color:transparent;pointer-events:none;overflow:hidden;user-select:none}.layer textarea{caret-color:#ffe8b1}.layer:focus-within{outline:1px solid #bca069;outline-offset:-1px}.layer textarea:focus{outline:0}.layer textarea::placeholder{color:#869d8d}mark{color:inherit;background:#da8c7977;box-shadow:inset 0 -1px #a84c33}.layer mark{color:transparent;background:#3079479c;box-shadow:inset 0 -1px #78c891}.difflegend{display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin-top:7px;font-size:12px;color:#a3b5a7}.difflegend span:before{content:"";display:inline-block;width:10px;height:8px;background:#b86e5e;margin-right:6px}.difflegend span+span:before{background:#599e69}
+#transCard{margin-top:14px}.targetRef{background:#1b2822;color:#deccaa;border-bottom:1px solid #4b5c4d;padding:11px 14px;max-height:195px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#tlayer{min-height:155px}
+#warning,#exportWarn{color:#ffcca3;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}#warning:not(:empty),#exportWarn:not(:empty){border-left:2px solid #b6794d;background:#39261d77;padding:8px 11px;margin:8px 0}
+#flow{margin-top:17px;border-top:1px solid #625a42}.flowhead{margin:11px 0}.route{background:#0b1713;border:1px solid #324a3a;display:flex;gap:10px;margin-top:5px;padding:9px 11px;color:#b6d6b7}.route:hover{background:#183728;color:#deffcb}.route .kind{color:#d4be89;font:12px/1.6 Consolas,monospace;min-width:62px}.route .excerpt{-webkit-line-clamp:2}.route .arrow{color:#b89a5c;margin-left:auto}
+footer{padding:6px 18px 9px;color:#adb7a8;font-size:12px}.status{color:#a0c9a8}.empty{padding:18px;color:#b4bfaf;line-height:1.7}.warn{color:#efc283}
+dialog{background:linear-gradient(135deg,#1d2823,#0b1413);border:1px solid #a38b5d;outline:4px double #6f5c3c;padding:23px;width:min(560px,92vw);max-height:90vh;color:#e5e6da;box-shadow:0 22px 65px #000a}dialog::backdrop{background:#020706c9}dialog h2{font-size:23px}dialog p,dialog ul{margin:13px 0;color:#c4cdbf;line-height:1.55}dialog .buttons{justify-content:flex-end;margin-top:18px;flex-wrap:wrap}dialog label{display:flex;flex-direction:column;gap:5px;color:#cfbd96;font-size:13px;margin:12px 0}dialog input,dialog select,dialog textarea{width:100%;font-size:14px;color:var(--ivory)}dialog textarea{resize:vertical;min-height:72px}dialog hr{border:0;border-top:1px solid #5b5841;margin:18px 0}dialog code{color:#b9daaa;overflow-wrap:anywhere}.dialogtitle{display:flex;justify-content:space-between;align-items:center}.dialogtitle button{font-size:21px;padding:0 9px}.full{width:100%}.tag{color:#86c9a2}#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);background:#253d2f;border:1px solid #c5aa72;color:#f6e5bb;box-shadow:0 6px 20px #000a;padding:11px 18px;z-index:20;max-width:85vw}#loading{position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:var(--glass);color:var(--gold);text-align:center;padding:30px;font:20px Georgia,serif}
+@media(min-width:1650px){.deskbody{padding:16px 21px}.layer{min-height:258px}.text,.layer textarea,.layer pre{font-size:18px}}
+@media(max-width:1220px){header{gap:9px;padding:8px 11px}.brand svg{width:52px}h1{font-size:20px}.brand small{letter-spacing:1px}.projectname{display:none}header .buttons{margin-left:auto}main{grid-template-columns:205px 237px minmax(0,1fr);gap:6px;padding:7px}.deskbody{padding:10px}.rail{gap:9px}.tabbar button{font-size:11px;padding:9px}.text,.layer textarea,.layer pre{font-size:15px;padding:11px}.rail label{display:none}}
+@media(max-width:1000px){main{grid-template-columns:185px 207px minmax(0,1fr)}.compare{grid-template-columns:1fr}.layer{min-height:165px}.brand small,.brand svg{display:none}.buttons{gap:4px}.buttons button{padding:7px 9px}.rail{flex-wrap:wrap}.rail .search{order:3;min-width:100%}.panelhead{padding:8px;font-size:11px}.lineitem{padding:8px}.titlebar{flex-wrap:wrap}.tabbar i{margin-left:2px}.branch{font-size:12px}.rail{padding:7px}.rail .row{margin-left:auto}}
+@media(max-width:760px){body{height:auto;overflow:auto}main{display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:330px auto}#desk{grid-column:1/-1}.deskbody{overflow:visible}.buttons,header,.tabbar{flex-wrap:wrap}header .buttons{margin:0}.rail .row{margin-left:0}footer{flex-wrap:wrap}.panelhead{flex-wrap:wrap}.tabbar button{font-size:10px}.rail select{font-size:12px}}
+/* Brass rails and a low-contrast phosphor texture */
+#app{height:100dvh;display:flex;flex-direction:column;min-height:0}
+body{background:radial-gradient(ellipse at 63% 10%,#223b3b,#0d181b 60%,#040808)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,#020a0730 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#c8ffb008 0 1px,#7ae4ff09 1px 2px,#d39e7509 2px 3px),radial-gradient(ellipse at center,transparent 60%,#01090644);opacity:.38}
+.frame,#desk{background:repeating-linear-gradient(0deg,#a8ffae04 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 0%,#192e26,#0a1512 80%);box-shadow:0 3px 8px #0009,inset 0 0 0 3px #0f1411,inset 0 0 0 4px #343a30,inset 0 0 30px #0008}
+#desk{background:repeating-linear-gradient(0deg,#afffb003 0 1px,transparent 1px 4px),linear-gradient(145deg,#192722,#0e1816)}
+.brand svg{height:54px;width:54px}h1{font-size:clamp(18px,1.65vw,27px);letter-spacing:3.5px}
+header{gap:12px;padding:8px 14px;flex-shrink:0}.buttons{gap:6px;flex-wrap:wrap}header button{padding:8px 10px}
+#loading{background:repeating-linear-gradient(0deg,#a2f5ba04 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 36%,#214032,#0a1716 55%,#050909);font:15px/1.55 "Segoe UI",sans-serif;overflow:auto;place-items:safe center;padding:22px}
+.gateway{width:min(580px,100%);background:linear-gradient(135deg,#182a22,#0c1513);padding:30px clamp(15px,4vw,47px);border:1px solid #a68e60;outline:1px solid #62573d;outline-offset:5px;box-shadow:0 20px 85px #000a,inset 0 0 39px #04090499}
+.gateway svg{width:85px;height:85px;filter:drop-shadow(0 0 12px #ccb57635)}
+.gateway h1{font-size:clamp(22px,6vw,36px);letter-spacing:5px}.gateway p{margin:14px 0;color:#d6dfd1}
+.gateway .muted{color:#a7bba9;line-height:1.55;display:block;margin:10px auto}
+#choose{padding:13px 22px;margin-top:8px;font-size:16px;max-width:100%;white-space:normal}
+#phase{color:var(--gold);font-size:14px;min-height:24px;overflow-wrap:anywhere}
+#meter{width:100%;height:8px;accent-color:#89d4a0}
+.hints{color:#dfc293;background:#251f13;border-left:2px solid #a99150;padding:7px 10px;margin:10px 0;font-size:13px;white-space:pre-line}
+label.check{font:13px "Segoe UI",sans-serif;display:inline-flex;gap:7px;align-items:center;color:#d0d9ca;cursor:pointer;white-space:nowrap}input[type=checkbox]{width:15px;height:15px;accent-color:#90c79b;cursor:pointer;margin:0}
+.styles{gap:12px;flex-wrap:wrap;margin:11px 0 5px;padding:8px 0;border-top:1px solid #53583e}
+.styles label{color:#c6cab8;font-size:13px;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.styles select{font-size:13px;padding:6px}
+#main.split,.compare{gap:0}
+.grip{cursor:col-resize;display:none;align-items:center;justify-content:center;touch-action:none;user-select:none;position:relative;min-width:0}
+.grip:before{content:"";height:54px;width:4px;background:repeating-linear-gradient(0deg,#8c7757 0 2px,#382e1d 2px 4px);border-block:1px solid #e6c087;opacity:.82}
+.grip:hover:before,.grip:focus:before,.drag .grip:before{opacity:1;box-shadow:0 0 7px #c5a367a0}
+.split>.grip,.compare[data-columns="2"] #englishSplit,.compare[data-columns="3"] .grip{display:flex}
+.drag{user-select:none;cursor:col-resize}.compare{row-gap:12px}.compare .panelhead{flex-wrap:wrap;gap:4px}.compare .card{min-height:230px}
+.compare[data-columns="2"] #transCard{grid-column:1/-1}
+#transCard{margin-top:0}#tRef{font:14px/1.45 Georgia,serif;max-height:138px}
+#tlayer{min-height:185px}.compare[data-columns="3"] .layer{min-height:230px}
+#preview,#tpreview{max-height:55vh;overflow:auto;color:#bce1bf}
+#tLabel{text-transform:none;letter-spacing:.5px}
+#editLabel{letter-spacing:.6px}
+#hints:empty{display:none}.paper .text{max-height:55vh}
+.tagline{letter-spacing:3px;text-transform:uppercase;font-size:10px;color:#a6bda8}
+@media(max-width:1250px){header .projectname{display:none}header .buttons{margin-left:auto}header{flex-wrap:wrap}.brand svg{width:41px;height:41px}header button{font-size:13px;padding:7px}}
+@media(max-width:1000px){header{gap:6px}.brand{gap:6px}.brand svg{display:block;width:35px;height:35px}.rail .row{margin-left:auto}.rail .check{display:inline-flex}.rail{gap:6px}header .buttons{gap:4px}}
+@media(max-width:760px){#app{height:auto}.brand svg{display:block}.rail .row{margin:0}.titlebar{flex-wrap:wrap}.styles{gap:8px}header .buttons{margin-left:0}#main:not(.split){grid-template-rows:265px auto}.gateway .check{white-space:normal;text-align:left}.gateway{padding-block:18px}}
+@media(max-height:700px){.gateway svg{width:52px;height:52px}.gateway{padding-block:12px}.gateway p{margin:8px 0}.deskbody{padding:8px 12px}.styles{margin:5px 0}.rule{margin:6px 0 8px}}
+
+</style></head>
+<body>
+<div id="loading"><section class="gateway"><svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg><h1>Scriptorium</h1><div class="tagline">Rogue Trader · Dialogue editor</div><div class="rule">◆</div><p>Open your Rogue Trader installation to browse dialogue, edit individual lines and build a localisation mod.</p><div id="phase" role="status">Checking for a local index…</div><progress id="meter" max="100" hidden></progress><div><button id="choose" class="primary">Choose Rogue Trader folder</button></div><input id="folderInput" type="file" webkitdirectory multiple hidden><div><button id="folderFallback" class="quiet small">Use the alternative folder picker</button></div><label class="check"><input id="remember" type="checkbox" checked>Remember this index in this browser</label><span class="muted">The editor reads the modding archive and installed translations on this computer. The alternative picker may say “Upload”. Scriptorium has no server and sends no files.</span><div class="row wrap" style="justify-content:center"><button id="again" hidden>Return to editor</button><button id="cancelScan" hidden>Cancel indexing</button><button id="forget" hidden>Clear index</button></div></section></div><div id="app" hidden>
+<header><div class="brand">
+<svg viewBox="0 0 84 84" fill="none" stroke="#d8b576" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="42" r="34" stroke="#907246"/><circle cx="42" cy="42" r="30" stroke="#5b573b"/><path d="M7 42h10M67 42h10M42 7v9M42 68v9" stroke-width="2"/><path d="M31 49C33 21 51 9 75 5L69 18 58 22 67 22 58 33 46 36 53 38Q48 45 34 52Z" fill="#b0945c" stroke-width="1.5"/><path d="M31 53Q45 30 68 11M44 34l2-12m5 5 9-2" stroke="#252918" stroke-width="2.2"/><path d="M30 43l11 9-6 7-11-9Z" fill="#192520" stroke-width="2"/><path d="M27 53 33 58 16 70l4-13Z" fill="#bd9859"/><path d="M16 70l9-10" stroke="#1b281d" stroke-width="2"/><circle cx="25" cy="60" r="2" fill="#15241d"/><path d="M16 37v-8l7-6h10m5 41h15l8-6v-8" stroke="#86b997" stroke-width="2"/><circle cx="16" cy="38" r="2" fill="#9fdb9e"/><circle cx="61" cy="49" r="2" fill="#98d7a3"/></svg>
+<div><h1>Scriptorium</h1><small>Rogue Trader · Dialogue editor</small></div></div>
+<div class="projectname grow"><small>Current project</small><span id="projectName"></span></div>
+<div class="buttons"><button id="new">New</button><button id="import">Import / Open</button><button id="save">Save project as a file</button><button id="settings">Mod details</button><button id="export" class="primary">Export mod</button><button id="help" title="Guide and shortcuts" aria-label="Help">?</button></div></header>
+<div class="rail"><div class="tabbar" id="tabs"><button data-scope="all">Archive<i id="allN"></i></button><button data-scope="imported">Imported<i id="impN"></i></button><button data-scope="edited">Edited<i id="editN"></i></button></div>
+<div class="search grow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" id="search" placeholder="Search text, folders or string ID…" aria-label="Search archive"><button id="everywhere" class="small quiet" title="Change search scope">All folders</button></div>
+<div class="row"><label class="check"><input type="checkbox" id="translateMode">Translation mode</label><select id="lang" aria-label="Translation language" hidden></select><button id="game" class="small">Game folder</button></div></div>
+<main id="main">
+<section class="frame"><div class="panelhead">Folders<button class="quiet" id="root">All folders</button></div><div id="tree" class="scroll"></div><div class="row page"><button class="quiet small" id="toDialog">Dialogues</button><button class="quiet small" id="toEnd">Epilogues</button></div></section><div id="leftSplit" class="grip" role="separator" aria-label="Resize folders" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div>
+<section class="frame"><div class="panelhead"><span>Strings</span><small id="found"></small></div><div id="list" class="scroll"></div><div class="row page"><button id="pgPrev" aria-label="Previous page">‹</button><small id="pg"></small><button id="pgNext" aria-label="Next page">›</button></div></section>
+<div id="middleSplit" class="grip" role="separator" aria-label="Resize string list" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div><section class="frame" id="desk"><div class="panelhead"><span>Script desk</span><div class="row"><button id="back" title="Previous visited line">← Back</button><button id="forward" title="Next visited line">Forward →</button><button id="reveal">Show folder</button></div></div>
+<div id="empty" class="empty" hidden>Select a string from the archive to edit it.</div>
+<div class="scroll deskbody" id="body">
+<div class="crumbs" id="crumbs"></div><div class="titlebar"><h2 id="lineName"></h2></div><div class="row styles"><label>String display style<select id="view" aria-label="Preview mode"><option value="tags">Game tags preview</option><option value="female">Female RT preview</option><option value="male">Male RT preview</option></select></label><label class="check"><input type="checkbox" id="comparison" checked>String comparison</label></div>
+<div class="row nodeinfo wrap"><span id="role"></span><span class="mono" id="guid"></span><button class="quiet small" id="copy">Copy ID</button></div>
+<div class="rule">◆</div>
+<div class="compare" id="compare">
+<div class="card paper"><div class="panelhead"><span>Original</span><small>enGB</small></div><div class="text" id="original"></div></div>
+<div id="englishSplit" class="grip" role="separator" aria-label="Resize original and edited text" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div><div class="card"><div class="panelhead"><span id="editLabel">Edited · enGB</span><button id="revert">Revert</button></div><div class="layer" id="elayer"><pre id="ebg" aria-hidden="true"></pre><textarea id="editor" spellcheck="true" lang="en-GB" autocapitalize="sentences" aria-label="Edit English text"></textarea></div><div class="text" id="preview" hidden></div></div>
+<div id="translationSplit" class="grip" role="separator" aria-label="Resize translation" aria-orientation="vertical" tabindex="0" title="Drag to resize · Double-click to reset"></div><div id="transCard" class="card" hidden><div class="panelhead"><span id="tLabel"></span><div class="row"><button id="copyEn">Copy English</button><button id="trevert">Revert</button></div></div>
+<div id="tRef" class="targetRef"></div><div class="layer" id="tlayer"><pre id="tbg" aria-hidden="true"></pre><textarea spellcheck="true" id="translation" placeholder="Enter your translation here. Preserve the game’s formatting tags." aria-label="Localised text"></textarea></div><div class="text" id="tpreview" hidden></div></div></div>
+<div class="difflegend" id="legend"><span>Original wording</span><span>Changes</span><div class="grow"></div><small id="diffstatus"></small></div><div id="hints" class="hints" hidden></div>
+<div id="warning"></div>
+<div id="flow"><div class="row flowhead spread wrap"><div class="cap">Dialogue links</div><div class="row"><button id="prevLinks" class="small"></button><button id="nextLinks" class="small"></button></div></div><div id="routes"></div></div>
+</div></section></main>
+<footer><span id="saveMsg">Local session</span><span id="footerInfo"></span><span>Ctrl + S &nbsp; Save project as a file</span></footer></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="importBox"><div class="dialogtitle"><h2>Import / Open</h2><button data-close>×</button></div>
+<p>Choose a mod’s localisation JSON, or reopen a Scriptorium project. Importing JSON merges its lines into the current project. Opening a project replaces the workspace.</p>
+<label>File<input id="inFile" type="file" accept=".json,.scriptorium"></label>
+<label>Language for mod JSON<select id="inLang"></select></label>
+<p class="muted">The editor compares each language with its installed game text. Unrecognised IDs are kept in Unmapped.</p>
+<div id="importInfo" class="warn"></div><div class="buttons"><button data-close>Cancel</button><button id="readFile" class="primary">Open file</button></div></dialog>
+
+<dialog id="modBox"><div class="dialogtitle"><h2>Mod details</h2><button data-close>×</button></div>
+<form id="details"><label>Display name<input id="modName" maxlength="160" required></label>
+<label>Unique name and folder<input id="modID" maxlength="80" required pattern="[A-Za-z][A-Za-z0-9_]{0,79}" title="Start with a letter. Use Latin letters, digits and underscores."></label>
+<div class="row"><label class="grow">Author<input id="modAuthor" maxlength="150"></label><label>Version<input id="version" required pattern="[0-9]+([.][0-9]+){1,3}"></label></div>
+<label>Description<textarea id="description" maxlength="3000"></textarea></label>
+<p class="muted">Choose a unique folder name before sharing a mod. Independent mods with the same ID can conflict.</p>
+<div id="detailsError" class="warn"></div><div class="buttons"><button type="button" data-close>Cancel</button><button class="primary">Apply details</button></div></form></dialog>
+<dialog id="exportBox"><div class="dialogtitle"><h2>Export changes</h2><button data-close>×</button></div>
+<p id="exportTitle"></p><div id="exportRows"></div>
+<div id="exportWarn"></div><div class="buttons"><button id="exportSettings">Edit mod details</button><button id="zip" class="primary">Download mod ZIP</button></div>
+<hr><label>Single localisation file<select id="outLang"></select></label>
+<button id="json" class="full">Download JSON</button>
+<p class="muted">The ZIP includes every edited language. Extract the mod folder into your Owlcat modifications directory and enable it in your mod manager. Never overwrite the game’s original files.</p></dialog>
+<dialog id="guide"><div class="dialogtitle"><h2>Scriptorium · Field guide</h2><button data-close>×</button></div>
+<p>Browse <b>Folders</b> or search by text, folder name, speaker ID or GUID. The search button switches between all folders and the selected subtree. Click a line, then use <b>Show folder</b> to see its neighbours.</p>
+<p><b>Dialogue links</b> show possible incoming and outgoing lines from archive blueprints. Skill checks, alternatives, shared replies and page sequences may branch. The editor does not simulate your save or evaluate quest conditions. Changing a shared string affects every use of its ID.</p>
+<p><b>Game tags preview</b> is the editable view. Preview modes resolve simple {mf|male|female} tags. Red marks removed wording and green marks new wording. Compare the narration, name and formatting tags before exporting.</p>
+<p><b>Import / Open</b> accepts Owlcat localisation JSON and saved projects. Imported shows all imported IDs, including unchanged text. Edited shows the union of changes across languages. Use New to start a separate project.</p>
+<p><b>Translation mode</b> opens a language selector. Installed translations load with the game folder. Wider desks show all three fields side by side. Drag the brass dividers to resize panes, or double-click to reset them.</p><p><b>String comparison</b> toggles colour highlighting. Editable fields request browser spellchecking. Local writing hints flag repeated words and some common English grammar issues. Check suggestions against the speaker’s intended voice.</p>
+<p><b>Ctrl + S</b> downloads a portable project backup. Browser draft storage is best effort. Use <b>Export</b> to build a standalone localisation mod or individual JSON files. No vanilla script is added to the mod.</p>
+<p id="sourceStatus" class="muted"></p><p>Use Game folder to rebuild after a patch or clear the browser’s local index. This unofficial tool includes no game files.</p>
+<div class="buttons"><button data-close class="primary">Return to editor</button></div></dialog>
+<dialog id="confirmBox"><div class="dialogtitle"><h2 id="confirmTitle"></h2></div><p id="confirmText"></p><div class="buttons"><button id="no">Cancel</button><button id="yes" class="primary">Continue</button></div></dialog>
+
+<script type="text/plain" id="scanner">
+// Read only the TAR headers, relevant blueprints and string keys, in bounded chunks.
+async function buildIndex(file,en,report){
+const limit=file.size,decoder=new TextDecoder(),windowSize=8*1024*1024;
+let buffer=new Uint8Array(),start=-1,last=-1,skip=0,count=0,p=0,long='';
+async function load(pos,length){
+ if(pos+length>limit||pos<0||length>64*1024*1024)throw Error('The modding archive is incomplete or invalid.');
+ start=pos;buffer=new Uint8Array(await file.slice(pos,pos+Math.max(windowSize,length)).arrayBuffer());
+ const progress=Math.floor(pos/limit*100);
+ if(progress!==last){last=progress;report('Reading the modding archive',progress)}
+}
+const read=(pos,len)=>decoder.decode(buffer.subarray(pos-start,pos-start+len));
+const clean=s=>s.split('\0')[0];
+const refs=new Map(),paths=new Map(), units=new Map(), nodes=new Map(),ids=Object.keys(en),idmap=new Map(ids.map((x,i)=>[x,i])),links=new Map(),kinds=new Map(),roles=new Map(),cond=new Set(),first=new Set();
+while(p+512<=limit){
+ if(start<0||p+512>start+buffer.length)await load(p,512);
+ let n=clean(read(p,100));if(!n)break;
+ const t=clean(read(p+156,1)),l=parseInt(clean(read(p+124,12)).trim()||'0',8),s=p+512;
+ if(!Number.isSafeInteger(l)||l<0||s+l>limit)throw Error('Invalid TAR record. Check the game installation.');
+ const prefix=clean(read(p+345,155));if(prefix&&clean(read(p+257,6))==='ustar')n=prefix+'/'+n;
+ p=s+Math.ceil(l/512)*512;
+ if(t==='L'||t==='x'){
+ if(s+l>start+buffer.length)await load(s,l);
+ const record=clean(read(s,l));long=t==='L'?record:record.match(/(?:^|\n)\d+ path=([^\n]+)/)?.[1]||'';continue
+ }
+ n=long||n;long='';if(t&&t!=='0')continue;
+ if(!n.endsWith('.jbp')&&!(n.includes('/Strings/')&&n.endsWith('.json')))continue;
+ if(s+Math.min(l,340)>start+buffer.length)await load(s,Math.min(l,340));
+ if(n.includes('/Strings/')&&n.endsWith('.json')){
+ const key=read(s,Math.min(l,160)).match(/"key":\s*"([a-f0-9-]{36})"/)?.[1];
+ if(key)paths.set(key,n.split('/Strings/').pop().replace(/^Mechanics\/Blueprints\//,'').replace(/\.json$/,''));
+ }else if(n.endsWith('.jbp')){
+ count++;let head=read(s,Math.min(l,340)),id=head.match(/"AssetId":\s*"([a-f0-9]{32})"/)?.[1],type=head.match(/, Blueprint(Answer|Cue|AnswersList|CueSequence|SequenceExit|Dialog|BookPage|Check|BarkBanter)"/)?.[1];
+ if(!id)continue;
+ if(/, BlueprintUnit"/.test(head)||n.includes('/Units/'))units.set(id,n.split('/').pop().slice(0,-4));
+ if(!type)continue;
+ if(s+l>start+buffer.length)await load(s,l);
+ let d;try{d=JSON.parse(read(s,l)).Data}catch{skip++;continue}
+ const idx=k=>idmap.get(k?.m_Key||k?.Shared?.stringkey),get=x=>x?.replace?.(/^!bp_/,''),key=idx(d.Text);
+ const children=[],add=(v,k='')=>{for(let r of (Array.isArray(v)?v:[v]))if(typeof r==='string'&&r.startsWith('!bp_'))children.push([get(r),k])};
+ if(type==='BarkBanter'){
+  const a=idx(d.FirstPhrase);if(a===undefined)continue;kinds.set(a,'Banter');roles.set(a,get(d.m_Unit));
+  for(let r of d.Responses||[]){const to=idx(r.Response);if(to!==undefined){kinds.set(to,'Reply');roles.set(to,get(r.m_Unit));(links.get(a)||links.set(a,[]).get(a)).push([to,'Reply'])}}
+  continue
+ }
+ add(d.FirstCue?.Cues);add(d.NextCue?.Cues);add(d.Continue?.Cues);add(d.Answers,'Choice');add(d.Cues);add(d.m_Success,'Success');add(d.m_Fail,'Failure');
+ if(key!==undefined){
+ refs.set(key,(refs.get(key)||0)+1);kinds.set(key,type==='Answer'?'Answer':d.IsNarratorText?'Narration':'Cue');
+ roles.set(key,get(d.Speaker?.m_Blueprint));
+ if(d.Conditions?.Conditions?.length||d.ShowConditions?.Conditions?.length||d.SelectConditions?.Conditions?.length)cond.add(key)
+ }
+ nodes.set(id,{key,type,children,exit:get(d.m_Exit),cues:d.Cues?.map?.(get)||[],choices:d.Answers?.map?.(get)||[]})
+ }
+}
+buffer=new Uint8Array();
+for(let n of nodes.values()){
+ if(n.type==='CueSequence'||n.type==='BookPage'){
+ const list=n.cues;
+ for(let j=0;j<list.length;j++){let v=nodes.get(list[j]);if(!v)continue;
+ if(j+1<list.length)v.children.push([list[j+1],'Sequence']);
+ if(n.exit)v.children.push([n.exit,'Exit']);
+ for(let c of n.choices)v.children.push([c,'Page choice'])
+ }
+ }
+}
+function descend(n,label,found,seen){
+ if(!n||seen.has(n))return;seen.add(n);
+ if(n.key!==undefined){if(!found.has(n.key))found.set(n.key,label);return}
+ for(let [to,s] of n.children)descend(nodes.get(to),s==='Success'||s==='Failure'?s:label||s,found,seen)
+}
+for(let n of nodes.values()){
+ if(n.key===undefined&&n.type!=='Dialog')continue;
+ let found=new Map(),seen=new Set();for(let [to,s] of n.children)descend(nodes.get(to),s,found,seen);
+ if(n.type==='Dialog'){for(let k of found.keys())first.add(k)}
+ else if(found.size)links.set(n.key,[...new Map([...(links.get(n.key)||[]),...found])])
+}
+const rows=ids.map((k,i)=>[k,paths.get(k)||'Unmapped/'+k,en[k].Text,kinds.get(i)||'',units.get(roles.get(i))||'',links.get(i)||[],(cond.has(i)?1:0)+(first.has(i)?2:0),refs.get(i)||0]);
+const matched=ids.filter(k=>paths.has(k)).length;
+if(!count||!matched)throw Error('Archive does not match the game strings. Check the installation folder.');
+return {rows,skip,matched}
+}
+async function gzip(obj){
+ const source=new Blob([JSON.stringify(obj)]);
+ return new Response(source.stream().pipeThrough(new CompressionStream('gzip'))).blob()
+}
+async function readGame({tar,files},report){
+ const readJSON=async file=>{const obj=JSON.parse((await file.text()).replace(/^\uFEFF/,''));if(!obj?.strings)throw Error('Invalid localisation file '+file.name);return obj.strings};
+ report('Reading English strings',1);
+ let en=await readJSON(files.enGB);
+ const {rows,skip,matched}=await buildIndex(tar,en,(s,n)=>report(s+' · '+n+'%',2+Math.floor(n*.71)));
+ en=null;report('Preparing dialogue links',75);
+ const index=await gzip(rows),locales={};let step=0;
+ for(const [lang,file] of Object.entries(files)){
+ if(lang==='enGB')continue;
+ report('Loading language references · '+lang,77+Math.floor(step++*19/(Object.keys(files).length-1)));
+ const strings=await readJSON(file);locales[lang]=await gzip(rows.map(r=>strings[r[0]]?.Text??null))
+ }
+ return {index,locales,matched,skip}
+}
+self.onmessage=async e=>{
+ try{const result=await readGame(e.data,(msg,progress)=>postMessage({msg,progress}));postMessage({result})}
+ catch(error){postMessage({error:error.message})}
+};
+
+</script>
+<script>
+'use strict';
+const langs={enGB:'English',deDE:'Deutsch',esES:'Español',frFR:'Français',jaJP:'日本語',ruRU:'Русский',trTR:'Türkçe',zhCN:'简体中文'};
+const def=()=>({DisplayName:'Localisation Mod',UniqueName:'LocalisationMod',Author:'',Version:'1.0.0',Description:'Custom localisation for Rogue Trader.',Repository:'',HomePage:'',Dependencies:[]});
+const settings={BundlesLayout:{m_Guids:[],m_Bundles:[]},BundleDependencies:{m_List:[]},BlueprintPatches:[]};
+let initial='';const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+const validID=id=>/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(id)&&!/^(?:con|nul|prn|aux|com[0-9]|lpt[0-9])$/i.test(id);
+function validateMeta(m){
+ if(!m||typeof m!=='object'||!validID(m.UniqueName)||!m.DisplayName?.trim()||!/^\d+(?:\.\d+){1,3}$/.test(m.Version))throw Error('Use a valid mod name, folder ID and numeric version.');
+ let clean=def();for(let k of ['UniqueName','DisplayName','Author','Version','Description']){if(typeof m[k]!=='string')throw Error('Missing mod field '+k);clean[k]=m[k]}return clean
+}
+function parseLoc(doc){
+ if(!doc||typeof doc.strings!=='object'||!doc.strings||Array.isArray(doc.strings))throw Error('Expected Owlcat JSON with a strings object.');
+ const a=new Map();
+ for(let [k,r] of Object.entries(doc.strings)){
+ let id=k.toLowerCase();if(!uuid.test(id)||a.has(id)||typeof r?.Text!=='string'||(r.Offset!==undefined&&!Number.isSafeInteger(r.Offset)))throw Error('Invalid localisation entry '+k);
+ a.set(id,{Text:r.Text,Offset:r.Offset??0})
+ }return a
+}
+function decode(s){return JSON.parse(s.replace(/^\uFEFF/,''))}
+function decodeFile(raw){
+ try{return {doc:decode(raw),fixed:false}}catch(error){
+ let out='',inside=false,slash=false;
+ for(let c of raw){if(inside&&!slash&&(c==='\t'||c==='\r'||c==='\n')){out+=c==='\t'?'\\t':c==='\r'?'\\r':'\\n';continue}
+ if(c==='"'&&!slash)inside=!inside;
+ slash=c==='\\'&&!slash;out+=c}
+ if(out===raw)throw error;return {doc:decode(out),fixed:true}
+ }
+}
+const escapeHTML=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function branch(s,mode){if(mode==='tags')return s;return s.replace(/\{mf\|([^|{}]*)\|([^|{}]*)\}/gi,(x,m,f)=>mode==='female'?f:m).replace(/\{\/?n\}/g,'').replace(/\{br\}\n?/g,'\n')}
+function diff(a,b){
+ if(a===b)return [escapeHTML(a),escapeHTML(b)];
+ const tok=s=>s.match(/\{[^{}\n]*\}|[\p{L}\p{N}\p{M}_]+|[ \t]+|\n|./gu)||[];
+ const x=tok(a),y=tok(b);let p=0,q=0;
+ while(p<x.length&&p<y.length&&x[p]===y[p])p++;
+ while(q<x.length-p&&q<y.length-p&&x[x.length-q-1]===y[y.length-q-1])q++;
+ const left=x.slice(p,x.length-q),right=y.slice(p,y.length-q),n=left.length,m=right.length;
+ let pre=escapeHTML(x.slice(0,p).join('')),post=escapeHTML(x.slice(x.length-q).join('')),u=[],v=[];
+ const add=(arr,s,change)=>{let r=arr.at(-1);if(r&&r[0]===change)r[1]+=s;else arr.push([change,s])};
+ if(n*m>1500000||!n||!m){add(u,left.join(''),true);add(v,right.join(''),true)}
+ else{
+ const step=m+1,L=new Uint32Array((n+1)*step);
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){let t=i*step+j;L[t]=left[i]===right[j]?1+L[t+step+1]:Math.max(L[t+step],L[t+1])}
+ for(let i=0,j=0;i<n||j<m;){if(i<n&&j<m&&left[i]===right[j]){add(u,left[i++],false);add(v,right[j++],false)}
+ else if(j===m||(i<n&&L[(i+1)*step+j]>=L[i*step+j+1]))add(u,left[i++],true);else add(v,right[j++],true)}
+ }
+ return [u,v].map(arr=>pre+arr.map(([d,s])=>d&&s?'<mark>'+escapeHTML(s)+'</mark>':escapeHTML(s)).join('')+post)
+}
+function checkTags(orig,s){
+ let warnings=[];
+ const tags=t=>(t.match(/\{[^{}]*\}|<\/?(?:b|i|u|color|size|link)(?:=[^>]+)?>/gi)||[]).filter(x=>!x.startsWith('{mf|')).sort().join(' ');
+ if(/[{}]/.test(s.replace(/\{[^{}]*\}/g,''))||[...s.matchAll(/\{mf[^{}]*\}/gi)].some(m=>!/^\{mf\|[^|{}]*\|[^|{}]*\}$/.test(m[0])))warnings.push('Check braces or a malformed {mf|…|…} tag.');
+ if(orig!==undefined&&tags(orig)!==tags(s))warnings.push('Formatting or placeholder tags differ from the original.');
+ const count=t=>(t.match(/\{mf\|/gi)||[]).length;
+ if(orig!==undefined&&count(s)<count(orig))warnings.push('A gender tag was removed.');
+ if(!s.trim())warnings.push('This change clears the line.');
+ return warnings
+}
+const languages=Object.keys(langs),makeTables=()=>Object.fromEntries(languages.map(k=>[k,new Map()]));
+let rows=[],ids=new Map(),references=makeTables(),archiveSize=0;
+function fresh(){return {meta:def(),edits:makeTables(),imported:new Set(),current:initial,lang:'enGB'}}
+let project=fresh();
+function reference(lang,id,pr=project){return lang==='enGB'?rows[ids.get(id)]?.[2]:references[lang]?.[ids.get(id)]}
+function value(lang,id,pr=project){return pr.edits[lang].get(id)?.Text??reference(lang,id,pr)??''}
+function setEdit(lang,id,Text,Offset=0,pr=project,allowBlank=false){
+ const base=reference(lang,id,pr);
+ if(Text===base||(base===undefined&&Text===''&&!allowBlank)){pr.edits[lang].delete(id);}
+ else{pr.edits[lang].set(id,{Offset,Text});}
+}
+const changedIDs=(pr=project)=>new Set(languages.flatMap(l=>Array.from(pr.edits[l].keys())));
+function snapshot(pr=project){
+ const edits={};for(let l of languages)if(pr.edits[l].size){edits[l]={strings:Object.fromEntries(pr.edits[l])};}
+ return {format:'Scriptorium/1',manifest:pr.meta,edits,imported:[...pr.imported],current:pr.current,lang:pr.lang}
+}
+function restore(obj){
+ if(!['Scriptorium/1','Librarium/1'].includes(obj?.format)||!obj.edits||!Array.isArray(obj.imported))throw Error('This is not a Scriptorium project.');
+ const pr=fresh();pr.meta=validateMeta(obj.manifest);pr.lang=languages.includes(obj.lang)?obj.lang:'enGB';
+ for(let id of obj.imported){if(typeof id!=='string'||!uuid.test(id))throw Error('Invalid imported ID.');pr.imported.add(id)}
+ for(let [l,doc] of Object.entries(obj.edits)){
+ if(!languages.includes(l))throw Error('Unsupported language '+l);
+ for(let [id,r] of parseLoc(doc)){setEdit(l,id,r.Text,r.Offset,pr,true)}
+ }
+ if(typeof obj.current==='string'&&uuid.test(obj.current))pr.current=obj.current;
+ return pr
+}
+function merge(language,map,pr=project){
+ if(!languages.includes(language))throw Error('Invalid language');
+ for(let [id,item] of map){setEdit(language,id,item.Text,item.Offset,pr,true);pr.imported.add(id)}
+ if(map.size)pr.current=map.keys().next().value;
+ pr.lang=language
+}
+function format(x){return JSON.stringify(x,null,2)+'\n'}
+const loc=(l,pr=project)=>format({strings:Object.fromEntries(pr.edits[l])});
+function pack(pr=project){
+ const encoder=new TextEncoder(),meta=validateMeta(pr.meta),root=meta.UniqueName+'/',parts=[],central=[];let size=0;
+ const files=[['Assemblies/',''],['Blueprints/',''],['Bundles/',''],['Localization/',''],['OwlcatModificationManifest.json',format(meta)],['OwlcatModificationSettings.json',format(settings)]];
+ for(let l of languages)if(pr.edits[l].size)files.push(['Localization/'+l+'.json',loc(l,pr)]);
+ if(files.length===6)throw Error('There are no edits to export.');
+ const crcTable=Uint32Array.from({length:256},(_,c)=>{for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+ function write(a,...numbers){for(const [v,n] of numbers)for(let i=0;i<n;i++)a.push(v>>>(8*i)&255)}
+ const now=new Date(),date=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate(),time=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+ for(let [p,body] of files){
+ const bytes=encoder.encode(body),name=encoder.encode(root+p),h=[];let c=-1;
+ for(let b of bytes)c=crcTable[(c^b)&255]^(c>>>8);
+ const common=[[20,2],[2048,2],[0,2],[time,2],[date,2],[~c>>>0,4],[bytes.length,4],[bytes.length,4],[name.length,2],[0,2]];
+ write(h,[0x04034b50,4],...common);parts.push(new Uint8Array(h),name,bytes);
+ write(central,[0x02014b50,4],[20,2],...common,[0,2],[0,2],[0,2],[p.endsWith('/')?16:0,4],[size,4]);central.push(...name);size+=h.length+name.length+bytes.length
+ }
+ const tail=[];write(tail,[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[central.length,4],[size,4],[0,2]);
+ return new Blob([...parts,new Uint8Array(central),new Uint8Array(tail)],{type:'application/zip'})
+}
+
+const $=id=>document.getElementById(id),on=(id,f)=>$(id).onclick=f,number=n=>n.toLocaleString('en-US');
+const text=(id,t)=>$(id).textContent=t,hidden=(id,h)=>$(id).hidden=h;
+function el(tag,cl,txt){let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e}
+function btn(cl,txt,fn){let e=el('button',cl,txt);e.onclick=fn;return e}
+function opts(id,list){$(id).replaceChildren(...list.map(([val,name])=>{const o=el('option','',name);o.value=val;return o}))}
+const preview=s=>s.replace(/\{mf\|([^|{}]*)\|([^|{}]*)\}/g,'$1').replace(/\{[^{}]*\}|<\/?[a-z][^>]*>/gi,' ').replace(/\s+/g,' ').trim();
+const pageSize=65,storeName='rogueTrader.Scriptorium.1';
+let currentScope='all',folder='',expanded=new Set(),inFolder=false,results=[],page=0,back=[],forward=[],direction=1,selected=null,changed=new Set(),allRows=[],parents=[],folders=[],labels=[],lookupText=[],cache=[],incoming=[],activeList=new Map(),archives=null,tree=null;
+let noticeTimer,saveTimer,filterTimer,dirty=false;
+function toast(msg){text('toast',msg);hidden('toast',false);clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>hidden('toast',true),4200)}
+function persist(){clearTimeout(saveTimer);try{localStorage.setItem(storeName,JSON.stringify(snapshot()));text('saveMsg','Draft saved in this browser');dirty=false}catch{dirty=true;text('saveMsg','Browser storage unavailable · Save project to keep your work')}}
+function saveSoon(){dirty=true;text('saveMsg','Saving draft…');clearTimeout(saveTimer);saveTimer=setTimeout(persist,450)}
+function download(name,data){let blob=data instanceof Blob?data:new Blob([data],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function save(){download(project.meta.UniqueName+'.scriptorium.json',format(snapshot()));persist();dirty=false;toast('Project backup created')}
+function ask(title,body,ok='Continue'){return new Promise(resolve=>{let box=$('confirmBox');text('confirmTitle',title);text('confirmText',body);text('yes',ok);box.onclose=()=>resolve(box.returnValue==='yes');box.returnValue='';on('yes',()=>box.close('yes'));on('no',()=>box.close('no'));box.showModal()})}
+function nameFor(i){return labels[i].replace(/_Text$|_String$|_\.Text_$/,'')}
+function kind(i){let r=rows[i];return r[3]||(/bark/i.test(r[1])?'Bark':/Epilogue/.test(r[1])?'Epilogue':i>=archiveSize?'Unmapped':'String')}
+const currentIndex=()=>ids.get(project.current),descendant=(k,f)=>!f||k===f||k.startsWith(f+'/');
+function folderParts(f){let acc='';return f?f.split('/').map(t=>acc=acc?acc+'/'+t:t):[]}
+function indexRow(i){
+ const [id,path,en,typ,who]=rows[i],j=path.lastIndexOf('/');
+ ids.set(id,i);folders[i]=j<0?'Other':path.slice(0,j);labels[i]=path.slice(j+1);allRows.push(i);
+ lookupText[i]=(path+' '+id+' '+who+' '+typ+' '+en).toLowerCase();cache[i]=preview(en??'');incoming[i]??=[];
+}
+function init(raw){
+ rows=raw;archiveSize=rows.length;
+ for(let i=0;i<rows.length;i++){indexRow(i);for(let [to,s] of rows[i][5])(incoming[to]??=[]).push([i,s])}
+ archives=makeTree(allRows);
+}
+function reconcile(){
+ for(let i=archiveSize;i<rows.length;i++)ids.delete(rows[i][0]);
+ for(let a of [rows,allRows,labels,folders,lookupText,cache,incoming])a.length=archiveSize;
+ changed=changedIDs();
+ for(let id of new Set([...project.imported,...changed]))if(!ids.has(id)){rows.push([id,'Unmapped/'+id,undefined,'Unmapped','',[],0,0]);indexRow(rows.length-1)}
+ if(!ids.has(project.current))project.current=ids.has(initial)?initial:rows[0][0];
+ archives=makeTree(allRows)
+}
+function makeTree(indices){
+ const root={name:'All folders',path:'',kids:new Map(),count:0};
+ for(let i of indices){
+ let node=root;node.count++;
+ for(let name of folders[i].split('/')){
+ if(!node.kids.has(name))node.kids.set(name,{name,path:node.path?node.path+'/'+name:name,kids:new Map(),count:0});
+ node=node.kids.get(name);node.count++
+ }}
+ return root
+}
+function drawTree(reveal=false){
+ const box=$('tree'),y=box.scrollTop;box.replaceChildren();let selectedButton;
+ function visit(n,depth){
+ const open=expanded.has(n.path),has=n.kids.size>0;
+ const b=btn('branch'+(folder===n.path?' active':''),'',()=>{
+ if(has&&n.path){if(open&&folder===n.path)expanded.delete(n.path);else expanded.add(n.path)}
+ chooseFolder(n.path,false)
+ });
+ b.title=n.path||n.name;b.style.paddingLeft=5+Math.min(6,depth)*10+'px';
+ const sign=el('span','sign',n.path===''?'◆':has?open?'▾':'▸':'·');
+ if(has&&n.path){b.setAttribute('aria-expanded',open);sign.onclick=e=>{e.stopPropagation();if(open)expanded.delete(n.path);else expanded.add(n.path);drawTree()}}
+ b.append(sign,el('span','branchname',n.name),el('small','',number(n.count)));
+ box.append(b);if(n.path===folder)selectedButton=b;
+ if(!n.path||open){const children=[...n.kids.values()].sort((a,b)=>(b.name==='World')-(a.name==='World')||a.name.localeCompare(b.name,'en',{numeric:true}));for(let child of children)visit(child,depth+(n.path?1:0))}
+ }
+ visit(tree,0);box.scrollTop=y;if(reveal&&selectedButton)selectedButton.scrollIntoView({block:'nearest'})
+}
+function scopeList(){return currentScope==='all'?allRows:[...(currentScope==='edited'?changed:project.imported)].map(k=>ids.get(k)).filter(i=>i!==undefined)}
+function counts(){
+ text('allN',number(rows.length));text('impN',number(project.imported.size));text('editN',number(changed.size));text('projectName',project.meta.DisplayName);
+ text('footerInfo',languages.filter(l=>project.edits[l].size).map(l=>l+' · '+number(project.edits[l].size)).join('     /     ')||'No overrides yet');
+ for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.scope===currentScope))
+}
+function runFilter({follow=false,reveal=false,keep=false}={}){
+ clearTimeout(filterTimer);const q=$('search').value.toLowerCase().trim(),words=q.split(/\s+/).filter(Boolean);
+ const base=scopeList(),activeFolder=q&&!inFolder?'':folder;
+ let filtered=base;
+ if(q)filtered=base.filter(i=>{let id=rows[i][0],target=project.lang!=='enGB'?value(project.lang,id):'',extra=(target+' '+(project.edits.enGB.get(id)?.Text||'')).toLowerCase();return words.every(w=>lookupText[i].includes(w)||extra.includes(w))});
+ tree=(!q&&currentScope==='all')?archives:makeTree(filtered);
+ results=activeFolder?filtered.filter(i=>descendant(folders[i],activeFolder)):filtered;
+ if(filtered.length<=100)for(let i of filtered)for(let p of folderParts(folders[i]))expanded.add(p);
+ const idx=results.indexOf(currentIndex());
+ page=follow&&idx>=0?Math.floor(idx/pageSize):0;
+ if(!keep&&(!follow||idx<0)&&results.length)project.current=rows[results[0]][0];
+ drawTree(reveal);counts();drawList();if(!keep)drawDesk();
+}
+function chooseFolder(path,open=true){
+ folder=path;inFolder=true;text('everywhere','This folder');if(open)for(let p of folderParts(path))expanded.add(p);
+ runFilter({follow:false,reveal:open});if(!results.length&&!$('search').value)toast('No strings in this folder for the current filter')
+}
+function switchScope(s){
+ currentScope=s;folder='';expanded.clear();$('search').value='';inFolder=false;text('everywhere','All folders');runFilter({follow:true})
+}
+function showFolder(path){
+ currentScope='all';$('search').value='';inFolder=false;text('everywhere','All folders');folder=path;expanded=new Set(folderParts(path));runFilter({follow:true,reveal:true})
+}
+function lineLabel(i){const id=rows[i][0];return (changed.has(id)?'◆ ':'')+((rows[i][6]&2)?'Start · ':'')+nameFor(i)}
+function linePreview(i){let id=rows[i][0];return preview(project.edits[project.lang].get(id)?.Text??project.edits.enGB.get(id)?.Text??cache[i])||'〈Empty〉'}
+function updateItem(i){
+ let b=activeList.get(i);if(!b)return;
+ b.classList.toggle('selected',currentIndex()===i);b.children[0].textContent=lineLabel(i);b.children[0].classList.toggle('edited',changed.has(rows[i][0]));b.children[1].textContent=linePreview(i).slice(0,320)
+}
+function drawList(){
+ const box=$('list');box.replaceChildren();activeList.clear();
+ let start=page*pageSize,count=results.length;
+ text('found',number(count));text('pg',count?number(start+1)+'–'+number(Math.min(start+pageSize,count))+' / '+number(count):'0 matches');
+ $('pgPrev').disabled=!page;$('pgNext').disabled=start+pageSize>=count;
+ if(!count)box.append(el('div','empty',currentScope==='edited'&&!changed.size?'Edit any line to see your changes here.':currentScope==='imported'&&!project.imported.size?'Open a mod’s localisation JSON to see its lines here.':'No matches. Try another folder or clear your search.'));
+ for(let i of results.slice(start,start+pageSize)){let b=btn('lineitem','',()=>jump(i,false));b.title=rows[i][1];b.append(el('span','itemname'),el('span','excerpt'));box.append(b);activeList.set(i,b);updateItem(i)}
+ box.scrollTop=0;activeList.get(currentIndex())?.scrollIntoView({block:'nearest'})
+}
+function jump(i,linked=true,record=true){
+ if(!rows[i])return;let last=currentIndex();if(record&&last!==i){back.push(last);if(back.length>150)back.shift();forward=[]}
+ project.current=rows[i][0];direction=1;
+ if(linked&&!results.includes(i))showFolder(folders[i]);
+ else{
+ if(!activeList.has(i)){page=Math.max(0,Math.floor(results.indexOf(i)/pageSize));drawList()}
+ updateItem(last);updateItem(i);activeList.get(i)?.scrollIntoView({block:'nearest'});drawDesk()
+ }
+ saveSoon()
+}
+function warningsFor(id){
+ let result=[];for(let l of languages){let r=project.edits[l].get(id);if(!r)continue;
+ let a=checkTags(reference(l,id)??reference('enGB',id),r.Text);if(a.length)result.push(l+' · '+a.join(' '))}
+ return result
+}
+function deskWarnings(){
+ let i=currentIndex(),r=rows[i],msg=warningsFor(r[0]);
+ if(i>=archiveSize)msg.unshift('Unmapped ID. No English source exists in this archive. Check the game version before exporting.');
+ if(r[7]>1)msg.unshift('Shared string · '+r[7]+' dialogue records use this ID. An edit changes all of them.');
+ text('warning',msg.join('\n'))
+}
+function syncScroll(area,bg){bg.scrollTop=area.scrollTop;bg.scrollLeft=area.scrollLeft}
+function paint(){
+ const id=project.current,lang=project.lang,mode=$('view').value,edit=mode==='tags',en=reference('enGB',id),current=value('enGB',id);
+ const [a,b]=showDiff(branch(en??'',mode),branch(current,mode));
+ $('original').innerHTML=en===undefined?'No English original found.':a;
+ hidden('elayer',!edit);hidden('preview',edit);$('ebg').innerHTML=b+'\n';$('preview').innerHTML=b;
+ syncScroll($('editor'),$('ebg'));$('revert').disabled=!project.edits.enGB.has(id);
+ text('diffstatus',edit?(current.length+' characters · '+(project.edits.enGB.has(id)?'English edited':'English unchanged')):'Read only · switch to Game tags preview to edit');
+ hidden('transCard',lang==='enGB');
+ if(lang!=='enGB'){
+ const original=reference(lang,id),translation=value(lang,id),[left,right]=showDiff(branch(original??'',mode),branch(translation,mode));
+ text('tLabel',langs[lang]+' · '+lang);$('tRef').innerHTML=original!==undefined?'<small>Game original · '+lang+'</small><br>'+left:'<small>No installed translation for this line. Any supplied text is an override.</small>';
+ $('tbg').innerHTML=(original===undefined?'':right)+'\n';$('tpreview').innerHTML=right;hidden('tlayer',!edit);hidden('tpreview',edit);
+ syncScroll($('translation'),$('tbg'));$('trevert').disabled=!project.edits[lang].has(id);$('copyEn').disabled=!edit
+ }
+ deskWarnings();showHints();hidden('legend',!$('comparison').checked);resizeFields()
+}
+function drawDesk(){
+ const i=currentIndex(),r=rows[i];const present=!!r&&results.length>0;
+ hidden('body',!present);hidden('empty',present);$('reveal').disabled=!present;$('back').disabled=!back.length;$('forward').disabled=!forward.length;
+ if(!present)return;selected=i;
+ const parts=folderParts(folders[i]);$('crumbs').replaceChildren();for(let path of parts){if($('crumbs').childElementCount)$('crumbs').append(el('span','','›'));$('crumbs').append(btn('quiet',path.split('/').pop(),()=>showFolder(path)))}
+ text('lineName',nameFor(i));text('guid',r[0]);text('role',[kind(i),r[3]==='Answer'?'Player choice':r[4],r[6]&2?'Entry point':'',r[6]&1?'Conditional':''].filter(Boolean).join(' · '));
+ $('editor').value=value('enGB',r[0]);$('translation').value=project.lang==='enGB'?'':value(project.lang,r[0]);$('editor').scrollTop=0;$('translation').scrollTop=0;$('original').scrollTop=0;$('body').scrollTop=0;
+ direction=r[5].length?1:-1;paint();drawRoutes()
+}
+function drawRoutes(){
+ const i=currentIndex(),next=rows[i][5],prev=incoming[i],links=direction>0?next:prev;
+ text('prevLinks','← Previous · '+prev.length);text('nextLinks','Next · '+next.length+' →');$('prevLinks').classList.toggle('primary',direction<0);$('nextLinks').classList.toggle('primary',direction>0);
+ const box=$('routes');box.replaceChildren();if(!links.length)box.append(el('small','','No direct '+(direction>0?'outgoing':'incoming')+' text links in the archive.'));
+ let shown=0;function more(){
+ for(let [index,s] of links.slice(shown,shown+25)){
+ const r=rows[index],b=btn('route','',()=>jump(index));b.title=r[1];
+ b.append(el('span','kind',s||kind(index)),el('span','excerpt',(r[6]&1?'◇ ':'')+linePreview(index).slice(0,340)),el('span','arrow',direction>0?'›':'‹'));box.append(b)}
+ shown+=25;if(shown<links.length){let b=btn('quiet','More links…',()=>{b.remove();more()});box.append(b)}
+ }more()
+}
+function editLine(l,s,reset=false){
+ const id=project.current,was=changed.has(id),pr=project;
+ if(reset){pr.edits[l].delete(id);}
+ else setEdit(l,id,s,pr.edits[l].get(id)?.Offset??0);
+ const now=languages.some(k=>pr.edits[k].has(id));if(now)changed.add(id);else changed.delete(id);
+ counts();paint();updateItem(currentIndex());saveSoon();
+ if(currentScope==='edited'&&was!==now)runFilter({keep:true,follow:true})
+}
+const detect=name=>languages.find(l=>name.toLowerCase().startsWith(l.toLowerCase()));
+function openMod(){
+ let m=project.meta;for(let [id,k] of [['modName','DisplayName'],['modID','UniqueName'],['modAuthor','Author'],['version','Version'],['description','Description']])$(id).value=m[k];
+ text('detailsError','');$('modBox').showModal()
+}
+function startSession(pr,scope){
+ project=pr;reconcile();back=[];forward=[];$('view').value='tags';syncLang();
+ currentScope=scope;$('search').value='';folder='';expanded.clear();inFolder=false;text('everywhere','All folders');
+ if(scope==='all')showFolder(folders[currentIndex()]);else switchScope(scope);persist()
+}
+async function openFile(){
+ let f=$('inFile').files[0],lang=$('inLang').value;if(!f){text('importInfo','Choose a file first.');return}
+ $('readFile').disabled=true;
+ try{
+ const {doc:obj,fixed}=decodeFile(await f.text());
+ if(['Scriptorium/1','Librarium/1'].includes(obj.format)){
+ let pr=restore(obj);
+ if((changed.size||project.imported.size||project.meta.UniqueName!==def().UniqueName)&&!await ask('Open project?','Your current draft will be replaced. Save a project backup first if you need it.','Open project'))return;
+ $('importBox').close();startSession(pr,changedIDs(pr).size?'edited':pr.imported.size?'imported':'all');toast('Opened '+project.meta.DisplayName);return
+ }
+ const map=parseLoc(obj);if(!map.size)throw Error('This file has no strings.');
+ if(map.size>archiveSize*.9&&!await ask('Import an entire localisation?','This file covers most of the game. Original translations load through Game folder. Import will treat all differing lines as mod content.','Import as mod'))return;
+ let conflict=0,unknown=0,same=0;
+ for(let [id,r] of map){
+ if(!ids.has(id)||ids.get(id)>=archiveSize)unknown++;
+ if(project.edits[lang].has(id)&&value(lang,id)!==r.Text)conflict++;
+ if(r.Text===reference(lang,id))same++
+ }
+ if(conflict&&!await ask('Replace overlapping edits?',conflict+' edited lines differ from this file. Importing will replace those lines in '+lang+'. Other languages will be kept.','Merge file'))return;
+ merge(lang,map);$('importBox').close();startSession(project,'imported');
+ toast(number(map.size)+' imported · '+same+' unchanged · '+unknown+' unmapped'+(fixed?' · Literal tabs or line breaks preserved':''))
+ }catch(e){text('importInfo',e.message)}finally{$('readFile').disabled=false}
+}
+function exportBox(){
+ let list=languages.filter(l=>project.edits[l].size);text('exportTitle',project.meta.DisplayName+' · '+project.meta.Version+'  /  '+project.meta.UniqueName);
+ const box=$('exportRows');box.replaceChildren();let msg=[];
+ for(let l of list){let n=project.edits[l].size;box.append(el('div','mono','Localization/'+l+'.json   ·   '+number(n)+' lines'));
+ if(l!=='enGB'&&[...project.edits[l].keys()].some(id=>reference(l,id)===undefined))msg.push(l+' · Some lines have no original translation for comparison.')}
+ if(!list.length)msg.push('No changes yet. Edit or import at least one line.');
+ let warnings=0,unmapped=0,example;for(let id of changed){if(ids.get(id)>=archiveSize)unmapped++;if(warningsFor(id).length){warnings++;example??=id}}
+ if(unmapped)msg.push(unmapped+' unmapped IDs will be included.');
+ if(warnings)msg.push(warnings+' lines have tag or blank-text warnings. Review before publishing.');
+ if(project.meta.UniqueName===def().UniqueName)msg.push('The mod uses a generic ID. Give it a unique name before sharing.');
+ text('exportWarn',msg.join('\n'));if(example)$('exportRows').append(btn('small','Inspect first warning',()=>{$('exportBox').close();jump(ids.get(example))}));
+ opts('outLang',list.map(l=>[l,l+'.json · '+langs[l]]));if(list.includes(project.lang))$('outLang').value=project.lang;
+ for(let id of ['outLang','zip','json'])$(id).disabled=!list.length;
+ $('exportBox').showModal()
+}
+function bind(){
+ opts('lang',languages.filter(l=>l!=='enGB').map(l=>[l,langs[l]+' · '+l]));opts('inLang',languages.map(l=>[l,l+' · '+langs[l]]));
+ for(let b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+ for(let b of $('tabs').children)b.onclick=()=>switchScope(b.dataset.scope);
+ on('root',()=>{folder='';expanded.clear();$('search').value='';inFolder=false;text('everywhere','All folders');runFilter({follow:true});$('tree').scrollTop=0});
+ on('toDialog',()=>{currentScope='all';$('search').value='';chooseFolder('World/Dialogs')});on('toEnd',()=>{currentScope='all';$('search').value='';chooseFolder('World/Dialogs/Epilogues')});
+ on('everywhere',()=>{inFolder=!inFolder;text('everywhere',inFolder?'This folder':'All folders');runFilter({follow:true})});
+ $('search').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(()=>runFilter({follow:true}),180)};
+ on('pgPrev',()=>{if(page){page--;drawList()}});on('pgNext',()=>{if((page+1)*pageSize<results.length){page++;drawList()}});
+ on('back',()=>{if(back.length){forward.push(currentIndex());jump(back.pop(),true,false)}});
+ on('forward',()=>{if(forward.length){back.push(currentIndex());jump(forward.pop(),true,false)}});
+ on('reveal',()=>showFolder(folders[currentIndex()]));on('copy',async()=>{try{await navigator.clipboard.writeText(project.current);toast('String ID copied')}catch{let r=document.createRange();r.selectNodeContents($('guid'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Press Ctrl+C to copy the selected ID')}});
+ $('view').onchange=paint;
+ 
+ $('editor').oninput=()=>editLine('enGB',$('editor').value);
+ $('translation').oninput=()=>editLine(project.lang,$('translation').value);
+ for(let [id,bg] of [['editor','ebg'],['translation','tbg']])$(id).onscroll=()=>syncScroll($(id),$(bg));
+ on('revert',()=>{$('editor').value=reference('enGB',project.current)??'';editLine('enGB','',true)});
+ on('trevert',()=>{$('translation').value=reference(project.lang,project.current)??'';editLine(project.lang,'',true)});
+ on('copyEn',async()=>{if(project.edits[project.lang].has(project.current)&&!await ask('Replace translation?','Replace your current translation with the edited English text?','Copy English'))return;$('translation').value=value('enGB',project.current);$('translation').oninput();$('translation').focus()});
+ on('nextLinks',()=>{direction=1;drawRoutes()});on('prevLinks',()=>{direction=-1;drawRoutes()});
+ on('help',()=>$('guide').showModal());on('new',async()=>{if(await ask('New project?','The current draft and mod details will be cleared. Save a backup first to keep them.','New project'))startSession(fresh(),'all')});
+ on('import',()=>{text('importInfo','');$('inFile').value='';$('inLang').value='enGB';$('importBox').showModal()});
+ $('inFile').onchange=()=>{let n=$('inFile').files[0]?.name||'';$('inLang').value=detect(n)||'enGB';text('importInfo',n.endsWith('.scriptorium.json')?'Project detected. The saved language settings will be used.':'')};
+ on('readFile',openFile);
+ on('settings',openMod);on('exportSettings',()=>{$('exportBox').close();openMod()});
+ $('details').onsubmit=e=>{e.preventDefault();try{project.meta=validateMeta({DisplayName:$('modName').value.trim(),UniqueName:$('modID').value.trim(),Version:$('version').value.trim(),Author:$('modAuthor').value.trim(),Description:$('description').value});$('modBox').close();counts();persist();toast('Mod details updated')}catch(error){text('detailsError',error.message)}};
+ on('save',save);on('export',exportBox);
+ on('zip',()=>download(project.meta.UniqueName+'.zip',pack()));
+ on('json',()=>{const l=$('outLang').value;if(l&&project.edits[l].size)download(l+'.json',loc(l))});
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!document.querySelector('dialog[open]'))save()}});
+ window.addEventListener('beforeunload',e=>{if(dirty){persist();if(dirty){e.preventDefault();e.returnValue=''}}});
+}
+
+let widths={left:.18,middle:.21,pair:.5,first:.32,second:.34},preferred='ruRU';
+const layoutKey='Scriptorium.panes.v1';
+function saveLayout(){
+ try{localStorage.setItem(layoutKey,JSON.stringify({widths,preferred,compare:$('comparison').checked}))}catch{}
+}
+const clamp=(a,x,b)=>Math.max(a,Math.min(x,b));
+function resizeAll(){
+ const main=$('main'),w=main.clientWidth-parseFloat(getComputedStyle(main).paddingLeft)*2-20;
+ if(w>=735&&window.innerWidth>760){
+ const a=clamp(146,widths.left*w,w-510),b=clamp(162,widths.middle*w,w-a-345);
+ main.style.gridTemplateColumns=a+'px 10px '+b+'px 10px minmax(0,1fr)';
+ main.classList.add('split')
+ }else{main.style.gridTemplateColumns='';main.classList.remove('split')}
+ resizeFields()
+}
+function resizeFields(){
+ const box=$('compare'),w=box.clientWidth;let n=w>=795&&project.lang!=='enGB'?3:w>=504?2:1;
+ box.dataset.columns=String(n);
+ if(n===3){let remaining=w-20,a=clamp(222,widths.first*remaining,remaining-476),b=clamp(222,widths.second*remaining,remaining-a-254);
+ box.style.gridTemplateColumns=a+'px 10px '+b+'px 10px minmax(0,1fr)'
+ }else if(n===2){let remaining=w-10,a=clamp(200,widths.pair*remaining,remaining-220);
+ box.style.gridTemplateColumns=a+'px 10px minmax(0,1fr)'
+ }else box.style.gridTemplateColumns='minmax(0,1fr)';
+ syncScroll($('editor'),$('ebg'));syncScroll($('translation'),$('tbg'))
+}
+function bindSplitter(id,area,index){
+ const b=$(id),container=$(area);
+ function setWidth(x){
+ const r=container.getBoundingClientRect(),pad=area==='main'?parseFloat(getComputedStyle(container).paddingLeft):0;
+ let n=area==='main'?3:Number(container.dataset.columns),w=container.clientWidth-2*pad-10*(n-1);
+ if(w<=0)return;
+ const pos=x-r.left-pad-5-(index?10:0);
+ if(n===2)widths.pair=clamp(.05,pos/w,.95);
+ else{
+ let first=area==='main'?'left':'first',second=area==='main'?'middle':'second';
+ let a=container.children[0].getBoundingClientRect().width,b2=container.children[2].getBoundingClientRect().width;
+ let minA=area==='main'?146:222,minB=area==='main'?162:222,minC=area==='main'?345:254;
+ if(index){widths[first]=a/w;widths[second]=clamp(minB,pos-a,w-a-minC)/w}
+ else{const adjusted=clamp(minA,pos,w-minB-minC);widths[first]=adjusted/w;widths[second]=clamp(minB,area==='main'?b2:a+b2-adjusted,w-adjusted-minC)/w}
+ }
+ resizeAll()
+ }
+ b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);document.body.classList.add('drag')};
+ b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId))setWidth(e.clientX)};
+ b.onlostpointercapture=()=>{document.body.classList.remove('drag');saveLayout()};
+ b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setWidth(b.getBoundingClientRect().left+5+(e.key==='ArrowLeft'?-16:16));saveLayout()}};
+ b.ondblclick=()=>{Object.assign(widths,area==='main'?{left:.18,middle:.21}:{pair:.5,first:.32,second:.34});resizeAll();saveLayout()}
+}
+function syncLang(){
+ const enabled=project.lang!=='enGB';if(enabled)preferred=project.lang;
+ $('translateMode').checked=enabled;hidden('lang',!enabled);$('lang').value=preferred;
+ $('translation').lang=LANG_TAGS[preferred];$('translation').spellcheck=true;
+ resizeFields()
+}
+function applyLanguage(l){
+ project.lang=l;syncLang();runFilter({follow:true});saveLayout();saveSoon();
+ if(l!=='enGB'&&results.length&&$('compare').dataset.columns!=='3')$('transCard').scrollIntoView({block:'nearest'})
+}
+function showDiff(a,b){return $('comparison').checked?diff(a,b):[escapeHTML(a),escapeHTML(b)]}
+// Small offline checks complement the spelling suggestions provided by the browser.
+function writingHints(text,locale){
+ const plain=text.replace(/\{[^{}]*\}|<[^>]*>/g,' '),out=[];
+ const repeated=plain.match(/(?:^|[^\p{L}])([\p{L}]{2,})[ \t]+\1(?!\p{L})/iu);
+ if(repeated)out.push('Possible repeated word “'+repeated[1]+'”.');
+ if(locale==='enGB'){
+ if(/\b(?:he|she|it)\s+(?:are|have)\b/i.test(plain))out.push('Check the verb after “he”, “she” or “it”.');
+ if(/\b(?:they|we|you)\s+(?:is|has)\b/i.test(plain))out.push('Check the verb after “they”, “we” or “you”.');
+ if(/\b(?:would|could|should|might|must)\s+of\s+\w+/i.test(plain))out.push('Did you mean “have” after the modal verb?');
+ if(/\b(?:a|an)\s+an?\s+\w+/i.test(plain))out.push('Check for two consecutive articles.');
+ if(/\S[ \t]+[,;!?]/.test(plain))out.push('Check the space before punctuation.')
+ }
+ return out
+}
+function showHints(){
+ const suggestions=[];for(let l of new Set(['enGB',project.lang])){
+ let s=value(l,project.current);if(!s)continue;
+ for(let h of writingHints(s,l))suggestions.push(l+' · '+h)
+ }
+ text('hints',suggestions.join('\n'));hidden('hints',!suggestions.length)
+}
+function bindLayout(){
+ try{let prefs=JSON.parse(localStorage.getItem(layoutKey));if(prefs){
+ for(let k of Object.keys(widths))if(Number.isFinite(prefs.widths?.[k]))widths[k]=prefs.widths[k];
+ if(languages.includes(prefs.preferred)&&prefs.preferred!=='enGB')preferred=prefs.preferred;
+ $('comparison').checked=prefs.compare!==false
+ }}catch{}
+ bindSplitter('leftSplit','main',0);bindSplitter('middleSplit','main',1);
+ bindSplitter('englishSplit','compare',0);bindSplitter('translationSplit','compare',1);
+ $('comparison').onchange=()=>{saveLayout();if(loaded)paint()};
+ $('translateMode').onchange=()=>applyLanguage($('translateMode').checked?preferred:'enGB');
+ $('lang').onchange=()=>applyLanguage($('lang').value);
+ window.addEventListener('resize',resizeAll);
+ new ResizeObserver(resizeFields).observe($('compare'))
+}
+
+// File selection, local indexing and optional cache. The application has no server.
+const CACHE_VERSION='scriptorium-index-1',LANG_TAGS={enGB:'en-GB',ruRU:'ru-RU',deDE:'de-DE',esES:'es-ES',frFR:'fr-FR',jaJP:'ja-JP',trTR:'tr-TR',zhCN:'zh-CN'};
+const archivePath='Modding/WhRtModificationTemplate.tar',localePath='WH40KRT_Data/StreamingAssets/Localization/';
+let db,loaded=false,busy=false,worker=null,activeCache;
+function cacheDB(){
+ return new Promise((ok,fail)=>{
+ const req=indexedDB.open('Scriptorium.local',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('local');
+ req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);req.onblocked=()=>fail(Error('Cache locked'))
+ })
+}
+function cacheAction(action,data){
+ return new Promise((ok,fail)=>{
+ const tx=db.transaction('local',action==='get'?'readonly':'readwrite'),s=tx.objectStore('local');
+ const req=action==='put'?s.put(data,'archive'):s[action]('archive');
+ tx.oncomplete=()=>ok(req.result);tx.onabort=()=>fail(tx.error);tx.onerror=()=>fail(tx.error)
+ })
+}
+function stateLabel(msg,progress){
+ text('phase',msg);$('meter').hidden=progress==null;
+ if(progress!=null)$('meter').value=progress
+}
+function loading(on){
+ busy=on;for(let id of ['choose','folderFallback','again','forget'])$(id).disabled=on;
+ hidden('cancelScan',!on||!worker);hidden('again',!loaded);hidden('forget',!activeCache)
+}
+function startupError(e){
+ if(worker)worker.terminate();worker=null;loading(false);
+ stateLabel(e.name==='AbortError'?'Selection cancelled.':e.message||String(e));
+}
+function rootFiles(files){
+ const m=new Map();
+ for(let f of files){let p=f.webkitRelativePath.split('/').slice(1).join('/');m.set(p.toLowerCase(),f)}
+ return p=>m.get(p.toLowerCase())
+}
+async function gather(get){
+ const tar=await get(archivePath),files={};
+ if(!tar)throw Error('Missing '+archivePath+'. Select the main Rogue Trader folder.');
+ for(let l of languages){const file=await get(localePath+l+'.json');if(file)files[l]=file}
+ if(!files.enGB)throw Error('Missing '+localePath+'enGB.json. Select the main game folder.');
+ return {tar,files}
+}
+async function pick(){
+ if(!window.showDirectoryPicker){$('folderInput').click();return}
+ try{
+ const h=await window.showDirectoryPicker({mode:'read',id:'scriptorium'});
+ loading(true);stateLabel('Locating the modding archive and language files…');
+ const files=await gather(async p=>{
+ try{let dir=h,parts=p.split('/'),f=parts.pop();for(let name of parts)dir=await dir.getDirectoryHandle(name);
+ return await (await dir.getFileHandle(f)).getFile()
+ }catch(e){if(e.name==='NotFoundError')return;throw e}
+ });scan(files)
+ }catch(e){startupError(e)}
+}
+function scan(files){
+ const url=URL.createObjectURL(new Blob([$('scanner').textContent],{type:'text/javascript'}));
+ try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+ loading(true);stateLabel('Preparing the local index…',0);
+ worker.onmessage=async e=>{
+ const {error,msg,progress,result}=e.data;
+ if(error){startupError(Error(error));return}
+ if(!result){stateLabel(msg,progress);return}
+ worker.terminate();worker=null;loading(true);
+ try{
+ result.version=CACHE_VERSION;
+ let saved=false;
+ if(db&&$('remember').checked){stateLabel('Saving local index…',98);try{await cacheAction('put',result);saved=true}catch{}}
+ if(db&&!saved)try{await cacheAction('delete')}catch{}
+ activeCache=saved;
+ await useData(result);
+ if(!saved&&$('remember').checked)toast('Index available for this session. Browser storage could not save a copy.');
+ }catch(e){startupError(e)}
+ };
+ worker.onerror=e=>startupError(Error(e.message||'Indexing failed. Reopen this file in a current desktop browser.'));
+ worker.postMessage(files)
+}
+async function unpack(blob){
+ const stream=blob.stream().pipeThrough(new DecompressionStream('gzip'));return new Response(stream).json()
+}
+async function useData(data){
+ stateLabel('Opening the local index…',99);
+ const raw=await unpack(data.index);
+ if(!raw?.length)throw Error('No readable English strings in this installation.');
+ const refs=makeTables();
+ for(let [l,b] of Object.entries(data.locales)){
+ let texts=await unpack(b);if(texts.length!==raw.length)throw Error('Inconsistent language index. Select the game folder again.');
+ refs[l]=texts
+ }
+ let previous=loaded?snapshot():null,stored=null,broken=false;
+ if(!loaded)try{let s=localStorage.getItem(storeName);if(s)previous=decode(s)}catch{broken=true}
+ ids.clear();allRows=[];incoming=[];folders=[];labels=[];lookupText=[];cache=[];back=[];forward=[];references=refs;
+ init(raw);initial=rows.find(r=>(r[6]&2)&&r[1].startsWith('World/Dialogs/'))?.[0]||rows[0][0];
+ if(previous)try{stored=restore(previous)}catch{broken=true}
+ project=stored||fresh();reconcile();syncLang();
+ $('loading').hidden=true;$('app').hidden=false;loaded=true;loading(false);
+ if(stored&&project.imported.has(project.current))switchScope('imported');else showFolder(folders[currentIndex()]);
+ text('sourceStatus',number(raw.length)+' strings · '+(1+Object.keys(data.locales).length)+' languages · '+number(data.matched)+' matched paths');
+ text('saveMsg',broken?'No draft restored · use Save project for backups':stored?'Local draft restored':'Local session');
+ if(data.skip||data.matched!==raw.length)toast((raw.length-data.matched)+' unmatched paths · '+data.skip+' unreadable blueprints. Check archive and game versions.');
+ resizeAll()
+}
+async function boot(){
+ bind();bindLayout();
+ on('game',()=>{if(dirty)persist();$('loading').hidden=false;loading(false);stateLabel($('sourceStatus').textContent)});
+ on('again',()=>{$('loading').hidden=true;resizeAll()});
+ on('choose',pick);on('folderFallback',()=>$('folderInput').click());
+ $('folderInput').onchange=async e=>{
+ try{if(!e.target.files?.length)return;loading(true);const fileSet=await gather(rootFiles(e.target.files));e.target.value='';scan(fileSet)}catch(err){startupError(err)}
+ };
+ on('cancelScan',()=>startupError(Error('Indexing cancelled.')));
+ on('forget',async()=>{try{await cacheAction('delete');activeCache=false;loading(false);stateLabel('Cached index removed. Your project is unchanged.')}catch(e){startupError(e)}});
+ loading(true);
+ try{db=await cacheDB();const saved=await cacheAction('get');if(saved?.version===CACHE_VERSION){activeCache=true;await useData(saved);return}}
+ catch(e){if(activeCache){startupError(e);return}}
+ loading(false);stateLabel('Choose the installation folder containing Modding and WH40KRT_Data.')
+}
+boot().catch(startupError);
+
+</script>
+</body></html>
